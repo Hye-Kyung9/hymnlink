@@ -17,6 +17,7 @@ npm run dev
 | `npm run build`     | 타입 검사 후 프로덕션 빌드 |
 | `npm run typecheck` | 타입 검사                  |
 | `npm run lint`      | ESLint                     |
+| `npm test`          | 단위 테스트 (Vitest)       |
 | `npm run format`    | Prettier 적용              |
 
 ## 구조

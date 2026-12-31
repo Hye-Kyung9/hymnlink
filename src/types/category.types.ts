@@ -1,12 +1,29 @@
 import type { ThemeId } from '@/constants/themes'
 import type { BibleReference } from '@/types/bible.types'
 
+export type CategoryIconName =
+  | 'anchor'
+  | 'sunrise'
+  | 'heart'
+  | 'gift'
+  | 'hand-heart'
+  | 'undo'
+  | 'heart-handshake'
+  | 'leaf'
+  | 'flame'
+  | 'life-buoy'
+  | 'sun'
+  | 'mountain'
+  | 'hourglass'
+  | 'sprout'
+  | 'cloud-rain'
+  | 'crown'
+
 export interface CategoryRecord {
   id: ThemeId
   name: string
   description: string
-  /** Lucide 아이콘 이름 */
-  icon: string
+  icon: CategoryIconName
   keywords: string[]
   relatedBibleReferenceIds: string[]
 }

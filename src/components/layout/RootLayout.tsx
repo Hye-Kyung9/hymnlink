@@ -1,5 +1,6 @@
 import { Outlet, ScrollRestoration } from 'react-router'
 
+import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
 
 export function RootLayout() {
@@ -15,6 +16,7 @@ export function RootLayout() {
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <Outlet />
       </main>
+      <Footer />
       <ScrollRestoration />
     </div>
   )
