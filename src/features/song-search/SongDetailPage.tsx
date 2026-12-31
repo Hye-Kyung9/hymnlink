@@ -20,9 +20,12 @@ export function SongDetailPage() {
   if (isPending) return <SongDetailSkeleton />
   if (isError) {
     return (
-      <div className="page-container py-20">
-        <ErrorState onRetry={() => void refetch()} />
-      </div>
+      <>
+        <PageHeader title="찬양을 불러오지 못했습니다" />
+        <div className="page-container pb-20">
+          <ErrorState onRetry={() => void refetch()} />
+        </div>
+      </>
     )
   }
   if (!detail) return <SongNotFound />
@@ -96,6 +99,8 @@ function SongDetailSkeleton() {
       aria-busy="true"
       className="page-container grid gap-8 py-12 sm:grid-cols-[14rem_1fr] sm:gap-12 sm:py-16 lg:grid-cols-[18rem_1fr]"
     >
+      <title>찬양 | HymnLink</title>
+      <h1 className="sr-only">찬양을 불러오는 중</h1>
       <Skeleton className="aspect-square w-40 rounded-lg sm:w-full" />
       <div className="space-y-4">
         <Skeleton className="h-10 w-3/4" />

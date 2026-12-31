@@ -24,9 +24,12 @@ export function CategoryDetailPage() {
   if (isPending) return <CategoryDetailSkeleton />
   if (isError) {
     return (
-      <div className="page-container py-20">
-        <ErrorState onRetry={() => void refetch()} />
-      </div>
+      <>
+        <PageHeader title="주제를 불러오지 못했습니다" />
+        <div className="page-container pb-20">
+          <ErrorState onRetry={() => void refetch()} />
+        </div>
+      </>
     )
   }
   if (!detail) return <CategoryNotFound />
@@ -134,6 +137,8 @@ function CategoryNotFound() {
 function CategoryDetailSkeleton() {
   return (
     <div aria-busy="true" className="page-container space-y-10 pt-16 pb-20">
+      <title>주제별 탐색 | HymnLink</title>
+      <h1 className="sr-only">주제를 불러오는 중</h1>
       <Skeleton className="h-10 w-40" />
       <Skeleton className="h-48 rounded-xl" />
       <SongGridSkeleton count={SKELETON_SONG_COUNT} />

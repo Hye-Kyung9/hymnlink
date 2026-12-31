@@ -15,7 +15,7 @@ interface SetlistCardProps {
 }
 
 export function SetlistCard({ setlist, onDelete }: SetlistCardProps) {
-  const { data: songs } = useSongs()
+  const { data: songs, isError } = useSongs()
   const hiddenSongCount = setlist.songs.length - MAX_VISIBLE_SONGS
 
   return (
@@ -55,6 +55,10 @@ export function SetlistCard({ setlist, onDelete }: SetlistCardProps) {
       <div className="mt-4 border-t pt-4 text-sm">
         {setlist.songs.length === 0 ? (
           <p className="text-muted-foreground">아직 담은 찬양이 없습니다.</p>
+        ) : isError ? (
+          <p className="text-muted-foreground">
+            찬양 {setlist.songs.length}곡 · 제목을 불러오지 못했습니다.
+          </p>
         ) : (
           <>
             <ol className="space-y-1.5">

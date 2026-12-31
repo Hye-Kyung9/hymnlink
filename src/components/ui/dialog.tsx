@@ -3,6 +3,7 @@ import { cn } from 'cn'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 
 import { Button } from '@/components/ui/button'
+import { restoreFocus } from '@/utils/restoreFocus'
 import { XIcon } from 'lucide-react'
 
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
@@ -42,9 +43,14 @@ function DialogContent({
   children,
   showCloseButton = true,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content> & {
+}: Omit<
+  React.ComponentProps<typeof DialogPrimitive.Content>,
+  'onOpenAutoFocus' | 'onCloseAutoFocus'
+> & {
   showCloseButton?: boolean
 }) {
+  const openerRef = React.useRef<Element | null>(null)
+
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -55,6 +61,17 @@ function DialogContent({
           className,
         )}
         {...props}
+        onOpenAutoFocus={() => {
+          openerRef.current = document.activeElement
+        }}
+        // Radix는 DialogTrigger로 연 창만 초점을 되돌린다. 상태로 연 창도 되돌리고,
+        // 삭제나 이동으로 열었던 버튼이 사라졌으면 본문으로 보낸다.
+        onCloseAutoFocus={(event) => {
+          // Safari는 버튼을 클릭해도 초점을 주지 않는다. 연 요소를 모르면 Radix에 맡긴다.
+          if (openerRef.current === document.body) return
+          event.preventDefault()
+          restoreFocus(openerRef.current)
+        }}
       >
         {children}
         {showCloseButton && (
