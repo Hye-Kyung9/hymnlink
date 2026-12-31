@@ -58,7 +58,7 @@ export function PreparationEditorPage() {
     <>
       <PageHeader
         title={preparation ? '예배 준비' : '새 예배 준비'}
-        description="말씀을 읽고 묵상한 뒤, 예배의 방향과 찬양 순서를 이어서 준비하세요. 단계는 건너뛰어도 됩니다."
+        description="말씀을 읽고 묵상한 뒤, 찬양 순서를 이어서 준비하세요. 단계는 건너뛰어도 됩니다."
         eyebrow={
           <Link
             to={ROUTES.SETLISTS}

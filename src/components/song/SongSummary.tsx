@@ -16,7 +16,7 @@ export function SongSummary({ song, isLinked = false }: SongSummaryProps) {
     <div className="flex min-w-0 flex-1 items-center gap-3">
       <SongCover song={song} className="w-11 shrink-0 rounded-md" />
       <div className="min-w-0">
-        <p className="leading-snug font-semibold">
+        <p className="leading-snug font-semibold break-words">
           {isLinked ? (
             <Link
               to={toSongPath(song.id)}

@@ -11,7 +11,9 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { WORSHIP_TYPE_LABELS } from '@/constants/worshipTypes'
 import { useDeletePreparation, usePreparations } from '@/features/preparation/usePreparations'
+import { getItemTitle } from '@/features/setlists/getItemTitle'
 import { useRefreshSetlistVideos } from '@/features/setlists/useRefreshSetlistVideos'
+import { useSongs } from '@/hooks/useSongs'
 import { getPreparationTitle } from '@/services/preparation/preparationService'
 import type { WorshipPreparation } from '@/types/preparation.types'
 import { formatDateKey } from '@/utils/date'
@@ -76,7 +78,7 @@ function PreparationList({ preparations }: { preparations: WorshipPreparation[] 
       </div>
       <ul className="grid gap-4 md:grid-cols-2">
         {preparations.map((preparation) => (
-          <li key={preparation.id}>
+          <li key={preparation.id} className="min-w-0">
             <PreparationCard
               preparation={preparation}
               onDelete={() => {
@@ -109,6 +111,7 @@ function PreparationCard({
   preparation: WorshipPreparation
   onDelete: () => void
 }) {
+  const { data: songs, isError } = useSongs()
   const title = getPreparationTitle(preparation)
   const passages = preparation.passages.map((passage) =>
     formatReference({
@@ -121,7 +124,7 @@ function PreparationCard({
   const reference = passages.join(', ') || preparation.bibleReference
 
   return (
-    <article className="flex h-full flex-col rounded-xl border bg-card p-5 sm:p-6">
+    <article className="flex h-full min-w-0 flex-col rounded-xl border bg-card p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <h2 className="min-w-0 text-lg leading-snug font-semibold">
           <Link
@@ -143,7 +146,24 @@ function PreparationCard({
           .join(' · ')}
       </p>
       {reference && <p className="mt-2 text-sm text-sage">{reference}</p>}
-      <p className="mt-3 text-sm text-muted-foreground">찬양 {preparation.songs.length}곡</p>
+      <div className="mt-4 border-t pt-4 text-sm">
+        {preparation.songs.length === 0 ? (
+          <p className="text-muted-foreground">아직 담은 찬양이 없습니다.</p>
+        ) : isError ? (
+          <p className="text-muted-foreground">찬양 제목을 불러오지 못했습니다.</p>
+        ) : (
+          <ol className="space-y-1.5">
+            {preparation.songs.map((item, index) => (
+              <li key={item.id} className="flex gap-2">
+                <span className="w-5 shrink-0 text-muted-foreground tabular-nums">
+                  {index + 1}.
+                </span>
+                <span className="min-w-0 truncate">{songs ? getItemTitle(item, songs) : '…'}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
       <Button
         variant="ghost"
         size="sm"

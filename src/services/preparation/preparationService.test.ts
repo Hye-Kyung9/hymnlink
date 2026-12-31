@@ -41,9 +41,9 @@ describe('예배 준비로 모으기', () => {
 
     expect(await getPreparation(devotion.id)).toMatchObject({
       title: '광야의 은혜',
-      observation: '새 일을 행하신다',
-      receivedHeart: '붙들 말씀',
-      keyPoints: '새 일을 행하신다',
+      meditation: '새 일을 행하신다\n\n붙들 말씀',
+      receivedHeart: '',
+      keyPoints: '',
     })
     expect(localStorage.getItem('hymnlink:devotions')).toContain('광야의 은혜')
   })

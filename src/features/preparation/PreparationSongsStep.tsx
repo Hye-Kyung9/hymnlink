@@ -22,18 +22,9 @@ export function PreparationSongsStep({ draft, onChange }: PreparationSongsStepPr
   const [isPickerOpen, setIsPickerOpen] = useState(false)
   const hasBasis =
     draft.passages.length > 0 ||
-    [draft.worshipTopic, draft.coreTheme, draft.coreMessage, draft.desiredMessage].some(
-      (text) => text.trim() !== '',
-    )
+    [draft.worshipTopic, draft.coreTheme].some((text) => text.trim() !== '')
   const { data, isPending, isError, refetch } = useQuery({
-    queryKey: [
-      'preparation-recommendations',
-      draft.passages,
-      draft.worshipTopic,
-      draft.coreTheme,
-      draft.coreMessage,
-      draft.desiredMessage,
-    ],
+    queryKey: ['preparation-recommendations', draft.passages, draft.worshipTopic, draft.coreTheme],
     queryFn: () => getPreparationRecommendations(draft),
     enabled: hasBasis,
   })

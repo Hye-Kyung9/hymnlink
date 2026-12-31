@@ -63,8 +63,8 @@ export function PreparationEditor({ preparation, savedAt }: PreparationEditorPro
 
   return (
     <>
-      <div className="page-container grid gap-8 pb-8 lg:grid-cols-[14rem_minmax(0,44rem)]">
-        <div className="lg:sticky lg:top-24 lg:self-start">
+      <div className="page-container grid min-w-0 gap-8 pb-8 lg:grid-cols-[14rem_minmax(0,44rem)]">
+        <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <PreparationStepNav current={step} onSelect={selectStep} />
         </div>
         <section aria-labelledby="preparation-step" className="min-w-0">
@@ -171,9 +171,9 @@ function PreparationSaveBar({
   const isCompleted = status === 'completed'
   return (
     <div className="sticky bottom-0 z-30 border-t bg-background">
-      <div className="page-container flex items-center justify-between gap-4 py-3">
+      <div className="page-container flex flex-wrap items-center justify-between gap-3 py-3">
         {saveStatus === 'error' ? (
-          <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <div role="alert" className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             <p className="text-destructive">
               저장하지 못했습니다. 브라우저의 저장 공간을 확인해 주세요.
             </p>
@@ -182,7 +182,7 @@ function PreparationSaveBar({
             </Button>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">
+          <p className="min-w-0 text-sm text-muted-foreground">
             <span className="font-medium text-foreground">{stepTitle}</span>
             {' · '}
             {isCompleted ? '작성 완료' : '작성 중'}
@@ -195,6 +195,7 @@ function PreparationSaveBar({
           </p>
         )}
         <Button
+          className="shrink-0"
           variant={isCompleted ? 'outline' : 'default'}
           disabled={isBlank}
           onClick={() => onStatusChange(isCompleted ? 'draft' : 'completed')}

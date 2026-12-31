@@ -12,14 +12,42 @@ import type { Setlist, SetlistSong } from '@/types/setlist.types'
 import { createId } from '@/utils/createId'
 import { formatReference } from '@/utils/formatReference'
 
-const TEXT_FIELDS = [
-  ...DEVOTION_TEXT_FIELDS,
-  'observation',
-  'desiredMessage',
-  'coreTheme',
-  'reminders',
-  'leader',
-] as const
+const TEXT_FIELDS = [...DEVOTION_TEXT_FIELDS, 'coreTheme', 'reminders', 'leader'] as const
+
+function joinWritten(...parts: string[]) {
+  const kept: string[] = []
+  for (const part of parts) {
+    const text = part.trim()
+    if (text && !kept.includes(text)) kept.push(text)
+  }
+  return kept.join('\n\n')
+}
+
+/** 예전 칸에 나뉘어 있던 글을 지금 쓰는 묵상과 기도 칸으로 모은다. */
+function foldPreparation<T extends PreparationDraft>(preparation: T): T {
+  return {
+    ...preparation,
+    meditation: joinWritten(
+      preparation.observation,
+      preparation.keyPoints,
+      preparation.meditation,
+      preparation.insight,
+      preparation.application,
+      preparation.receivedHeart,
+      preparation.desiredMessage,
+      preparation.coreMessage,
+    ),
+    worshipPrayer: joinWritten(preparation.worshipPrayer, preparation.intercession),
+    observation: '',
+    keyPoints: '',
+    insight: '',
+    application: '',
+    receivedHeart: '',
+    desiredMessage: '',
+    coreMessage: '',
+    intercession: '',
+  }
+}
 
 export function createPreparationDraft(id = createId()): PreparationDraft {
   return {
@@ -75,7 +103,6 @@ function fromDevotion(devotion: Devotion): WorshipPreparation {
     worshipDirection: devotion.worshipDirection,
     worshipPrayer: devotion.worshipPrayer,
     intercession: devotion.intercession,
-    observation: devotion.keyPoints,
     coreTheme: devotion.worshipTopic,
     status: devotion.status,
     createdAt: devotion.createdAt,
@@ -127,9 +154,11 @@ async function collectPreparations(): Promise<WorshipPreparation[]> {
   }
 
   return [...byId.values()].map((preparation) =>
-    withSetlistSongs(
-      preparation,
-      setlists.find((setlist) => setlist.id === preparation.id),
+    foldPreparation(
+      withSetlistSongs(
+        preparation,
+        setlists.find((setlist) => setlist.id === preparation.id),
+      ),
     ),
   )
 }
@@ -173,7 +202,8 @@ export async function savePreparation(
 ): Promise<WorshipPreparation> {
   const setlist = useSetlistsStore.getState().setlists.find(({ id }) => id === draft.id)
   const songs = withFreshVideoTitles(changes.songs ?? draft.songs, setlist?.songs ?? [])
-  const saved = await preparationRepository.save({ ...draft, songs }, { ...changes, songs })
+  const folded = foldPreparation({ ...draft, ...changes, songs })
+  const saved = await preparationRepository.save(folded, folded)
   useSetlistsStore.getState().saveSetlist(toSetlistDraft(saved))
   return {
     ...saved,

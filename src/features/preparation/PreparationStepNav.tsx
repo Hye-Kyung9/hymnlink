@@ -10,8 +10,8 @@ interface PreparationStepNavProps {
 /** 단계를 강제하지 않고, 원하는 단계로 바로 옮긴다. */
 export function PreparationStepNav({ current, onSelect }: PreparationStepNavProps) {
   return (
-    <nav aria-label="예배 준비 단계">
-      <ol className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
+    <nav aria-label="예배 준비 단계" className="min-w-0">
+      <ol className="flex min-w-0 gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
         {PREPARATION_STEPS.map(({ id, number, title }) => {
           const isCurrent = id === current
           return (

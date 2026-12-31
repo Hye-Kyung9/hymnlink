@@ -25,11 +25,16 @@ export function PreparationSetlistStep({ draft, onChange }: PreparationSetlistSt
 
   return (
     <div>
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <p className="text-muted-foreground">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <p className="min-w-0 text-muted-foreground">
           찬양 {draft.songs.length}곡 · 순서를 끌어 바꿀 수 있습니다.
         </p>
-        <Button type="button" variant="outline" onClick={() => setIsPickerOpen(true)}>
+        <Button
+          type="button"
+          variant="outline"
+          className="shrink-0"
+          onClick={() => setIsPickerOpen(true)}
+        >
           <Plus aria-hidden="true" />
           찬양 추가
         </Button>

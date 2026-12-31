@@ -47,12 +47,9 @@ function merge(recommendations: SongRecommendation[]) {
   return [...bySong.values()].toSorted((a, b) => b.score - a.score).slice(0, MAX_RECOMMENDATIONS)
 }
 
-/** 말씀 본문과 예배 주제, 나누고 싶은 메시지만으로 찬양을 찾는다. 개인 묵상 글은 쓰지 않는다. */
+/** 말씀 본문과 예배 주제만으로 찬양을 찾는다. 개인 묵상 글은 쓰지 않는다. */
 export async function getPreparationRecommendations(
-  preparation: Pick<
-    WorshipPreparation,
-    'passages' | 'worshipTopic' | 'coreTheme' | 'coreMessage' | 'desiredMessage'
-  >,
+  preparation: Pick<WorshipPreparation, 'passages' | 'worshipTopic' | 'coreTheme'>,
 ): Promise<SongRecommendation[]> {
   const passageResults = await Promise.all(
     preparation.passages.map(async (passage) => {
@@ -77,12 +74,7 @@ export async function getPreparationRecommendations(
     }),
   )
 
-  const topicText = [
-    preparation.worshipTopic,
-    preparation.coreTheme,
-    preparation.coreMessage,
-    preparation.desiredMessage,
-  ]
+  const topicText = [preparation.worshipTopic, preparation.coreTheme]
     .map((text) => text.trim())
     .filter(Boolean)
     .join(' ')

@@ -48,7 +48,7 @@ export function SetlistSongRow({
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
-        'rounded-lg border bg-card py-2.5 pr-2 pl-1',
+        'min-w-0 rounded-lg border bg-card py-2.5 pr-2 pl-1',
         isDragging && 'relative z-10 border-ring shadow-md',
       )}
     >
@@ -118,14 +118,16 @@ export function SetlistSongRow({
         </Button>
       </div>
       {onMemoChange && (
-        <Textarea
-          aria-label={`${title} 메모`}
-          value={item.memo ?? ''}
-          maxLength={200}
-          placeholder="이 순서의 메모"
-          onChange={(event) => onMemoChange(event.target.value)}
-          className="mt-2 ml-12 min-h-16"
-        />
+        <div className="mt-2 pr-1 pl-12">
+          <Textarea
+            aria-label={`${title} 메모`}
+            value={item.memo ?? ''}
+            maxLength={200}
+            placeholder="이 순서의 메모"
+            onChange={(event) => onMemoChange(event.target.value)}
+            className="min-h-16"
+          />
+        </div>
       )}
     </li>
   )
