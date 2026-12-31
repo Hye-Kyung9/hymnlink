@@ -1,7 +1,6 @@
 import { FilterChip } from '@/components/common/FilterChip'
 import { Button } from '@/components/ui/button'
 import { YoutubeAttribution } from '@/components/youtube/YoutubeAttribution'
-import { getVersionLabel, VERSION_TYPES } from '@/constants/versions'
 import { useVersionVideos } from '@/features/recordings/useRecordings'
 import { useVersionFilters } from '@/features/recordings/useVersionFilters'
 import { VersionVideoGrid } from '@/features/recordings/VersionVideoGrid'
@@ -29,15 +28,7 @@ export function SongVersionVideos({ versions, isHymnSong }: SongVersionVideosPro
     ? filters.artistId
     : null
   const artistVideos = videos.filter((video) => !artistId || video.artistId === artistId)
-  const types = VERSION_TYPES.filter((type) =>
-    artistVideos.some(({ versionType }) => versionType === type),
-  )
-  const versionType = types.find((type) => type === filters.versionType) ?? null
-  const matchedVideos = loadedVideos?.filter(
-    (video) =>
-      (!artistId || video.artistId === artistId) &&
-      (!versionType || video.versionType === versionType),
-  )
+  const matchedVideos = loadedVideos?.filter((video) => !artistId || video.artistId === artistId)
   const shownVideos = filters.isExpanded ? matchedVideos : matchedVideos?.slice(0, PREVIEW_COUNT)
 
   return (
@@ -59,22 +50,6 @@ export function SongVersionVideos({ versions, isHymnSong }: SongVersionVideosPro
                 onClick={() => filters.selectArtist(artist.id)}
               >
                 {artist.name}
-              </FilterChip>
-            ))}
-          </div>
-        )}
-        {types.length > 1 && (
-          <div role="group" aria-label="버전 종류 선택" className="flex flex-wrap gap-2">
-            <FilterChip isSelected={!versionType} onClick={() => filters.selectVersionType(null)}>
-              모든 종류
-            </FilterChip>
-            {types.map((type) => (
-              <FilterChip
-                key={type}
-                isSelected={type === versionType}
-                onClick={() => filters.selectVersionType(type)}
-              >
-                {getVersionLabel(type, isHymnSong)}
               </FilterChip>
             ))}
           </div>

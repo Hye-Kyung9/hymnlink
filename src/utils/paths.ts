@@ -73,8 +73,6 @@ export const SEARCH_PARAMS = {
   COUNT: 'count',
   /** 찬양 상세에서 고른 아티스트의 id */
   ARTIST: 'artist',
-  /** 찬양 상세에서 고른 버전 종류 */
-  VERSION: 'version',
   /** 'all'이면 찬양 상세에서 모든 버전을 펼친다. */
   VIEW: 'view',
   /** 묵상 목록에서 고른 작성 상태 */
