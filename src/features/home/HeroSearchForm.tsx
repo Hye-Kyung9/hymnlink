@@ -4,11 +4,10 @@ import { Link, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import type { ROUTES } from '@/constants/routes'
-import { toSearchPath } from '@/utils/paths'
+import { toSearchPath, type SearchRoute } from '@/utils/paths'
 
 interface HeroSearchFormProps {
-  route: typeof ROUTES.BIBLE_SEARCH | typeof ROUTES.SONG_SEARCH
+  route: SearchRoute
   label: string
   placeholder: string
   submitLabel: string

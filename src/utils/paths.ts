@@ -10,11 +10,22 @@ export function toCategoryPath(categoryId: string) {
   return generatePath(ROUTES.CATEGORY_DETAIL, { id: categoryId })
 }
 
+export const SEARCH_PARAMS = {
+  QUERY: 'q',
+  /** 검색된 여러 구절 중 선택한 구절의 id */
+  PASSAGE: 'passage',
+} as const
+
+export type SearchRoute = typeof ROUTES.BIBLE_SEARCH | typeof ROUTES.SONG_SEARCH
+
 /** 검색어가 비어 있으면 안내 화면이 보이도록 검색 페이지 주소만 반환한다. */
-export function toSearchPath(
-  route: typeof ROUTES.BIBLE_SEARCH | typeof ROUTES.SONG_SEARCH,
-  query: string,
-) {
+export function toSearchPath(route: SearchRoute, query: string) {
   const trimmedQuery = query.trim()
-  return trimmedQuery ? `${route}?${new URLSearchParams({ q: trimmedQuery })}` : route
+  return trimmedQuery
+    ? `${route}?${new URLSearchParams({ [SEARCH_PARAMS.QUERY]: trimmedQuery })}`
+    : route
+}
+
+export function toPassagePath(query: string, passageId: string) {
+  return `${toSearchPath(ROUTES.BIBLE_SEARCH, query)}&${SEARCH_PARAMS.PASSAGE}=${passageId}`
 }
