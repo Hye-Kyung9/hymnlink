@@ -50,6 +50,13 @@ export function toSetlistPath(setlistId: string) {
   return generatePath(ROUTES.SETLIST_DETAIL, { id: setlistId })
 }
 
+/** 묵상 id 자리에 쓰면 새 묵상 화면이 열린다. */
+export const NEW_DEVOTION_ID = 'new'
+
+export function toDevotionPath(devotionId: string) {
+  return generatePath(ROUTES.DEVOTION_DETAIL, { id: devotionId })
+}
+
 export function toLatestVideoPath(videoId: string) {
   return generatePath(ROUTES.LATEST_VIDEO, { videoId })
 }
@@ -70,6 +77,8 @@ export const SEARCH_PARAMS = {
   VERSION: 'version',
   /** 'all'이면 찬양 상세에서 모든 버전을 펼친다. */
   VIEW: 'view',
+  /** 묵상 목록에서 고른 작성 상태 */
+  STATUS: 'status',
 } as const
 
 /** 찬양 상세를 열면서 한 아티스트의 영상만 고른다. */

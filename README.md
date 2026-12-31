@@ -47,6 +47,12 @@ API 키가 없어도 개발 서버에서는 예시 데이터로 동작합니다.
 
 한 찬양을 부른 여러 아티스트의 영상은 `npm run youtube:collect`로 공식 채널에서 모읍니다. 영상 ID와 분류만 저장하고, 제목과 썸네일은 화면을 열 때 조회합니다.
 
+## 묵상 노트
+
+묵상은 브라우저의 LocalStorage(`hymnlink:devotions`)에 자동으로 저장됩니다. 화면은 `services/devotion`만 부르고, 저장 방식은 `data/repositories/devotionRepository.ts`에 모여 있어 서버로 옮길 때 이 파일을 바꾸면 됩니다. 항목과 안내 글은 `constants/devotionSections.ts`에서 관리합니다.
+
+묵상 글은 모두 비공개로 저장하며, AI가 대신 써 주거나 분석하지 않습니다.
+
 ## 데이터 원칙
 
 - 성경 본문은 원본을 그대로 쓰고, 고치거나 다른 번역본과 섞지 않습니다.

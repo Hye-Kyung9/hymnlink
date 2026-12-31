@@ -1,6 +1,7 @@
 import { useNavigate, useSearchParams } from 'react-router'
 
 import { PageHeader } from '@/components/common/PageHeader'
+import { SongExploreTabs } from '@/components/song/SongExploreTabs'
 import { SearchExamples } from '@/components/common/SearchExamples'
 import { SearchForm } from '@/components/common/SearchForm'
 import { ROUTES } from '@/constants/routes'
@@ -38,6 +39,7 @@ export function SongSearchPage() {
       <PageHeader
         title="찬양으로 말씀 찾기"
         description="찬양 제목, 아티스트, 주제로 검색하고 찬양에 담긴 성경 말씀을 확인하세요."
+        eyebrow={<SongExploreTabs />}
       />
       <div className="page-container pb-20">
         <div className="max-w-2xl">

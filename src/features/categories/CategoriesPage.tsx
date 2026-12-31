@@ -1,5 +1,6 @@
 import { ErrorState } from '@/components/common/ErrorState'
 import { PageHeader } from '@/components/common/PageHeader'
+import { SongExploreTabs } from '@/components/song/SongExploreTabs'
 import { Skeleton } from '@/components/ui/skeleton'
 import { THEME_LABELS } from '@/constants/themes'
 import { CategoryCard } from '@/features/categories/CategoryCard'
@@ -15,6 +16,7 @@ export function CategoriesPage() {
       <PageHeader
         title="주제별 탐색"
         description="신앙의 여러 주제를 따라 말씀과 찬양을 함께 둘러보세요."
+        eyebrow={<SongExploreTabs />}
       />
       <div className="page-container pb-20">
         {isError ? (

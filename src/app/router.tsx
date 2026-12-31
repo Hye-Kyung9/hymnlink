@@ -86,6 +86,18 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        path: ROUTES.DEVOTIONS,
+        lazy: async () => ({
+          Component: (await import('@/features/devotion/DevotionsPage')).DevotionsPage,
+        }),
+      },
+      {
+        path: ROUTES.DEVOTION_DETAIL,
+        lazy: async () => ({
+          Component: (await import('@/features/devotion/DevotionEditorPage')).DevotionEditorPage,
+        }),
+      },
+      {
         path: ROUTES.SETLISTS,
         lazy: async () => ({
           Component: (await import('@/features/setlists/SetlistsPage')).SetlistsPage,
