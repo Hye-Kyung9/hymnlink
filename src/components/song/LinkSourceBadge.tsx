@@ -21,7 +21,7 @@ export function LinkSourceBadge({ source }: LinkSourceBadgeProps) {
       return (
         <Badge variant="gold">
           <Sparkles aria-hidden="true" />
-          AI 추천 · 검토 전
+          AI 추천
         </Badge>
       )
     case 'rule':
