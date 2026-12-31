@@ -1,4 +1,4 @@
-import type { SongRecord } from '@/types/song.types'
+import type { Song, SongRecord } from '@/types/song.types'
 
 const HYMNAL_NAME = '새찬송가'
 
@@ -13,7 +13,7 @@ export interface ListenLink {
 }
 
 /** 확인된 공식 링크가 없으면 해당 서비스의 검색 결과로 연결하고, 문구로 구분한다. */
-export function getListenLinks(song: SongRecord): ListenLink[] {
+export function getListenLinks(song: Song): ListenLink[] {
   const query = encodeURIComponent(
     isHymn(song) ? `${song.album} ${song.title}` : `${song.title} ${song.artist}`,
   )

@@ -62,6 +62,24 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        path: ROUTES.LATEST,
+        lazy: async () => ({
+          Component: (await import('@/features/latest/LatestPage')).LatestPage,
+        }),
+      },
+      {
+        path: ROUTES.LATEST_VIDEO,
+        lazy: async () => ({
+          Component: (await import('@/features/latest/VideoDetailPage')).VideoDetailPage,
+        }),
+      },
+      {
+        path: ROUTES.PRIVACY,
+        lazy: async () => ({
+          Component: (await import('@/features/privacy/PrivacyPage')).PrivacyPage,
+        }),
+      },
+      {
         path: ROUTES.SETLISTS,
         lazy: async () => ({
           Component: (await import('@/features/setlists/SetlistsPage')).SetlistsPage,

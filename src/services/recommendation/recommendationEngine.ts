@@ -81,9 +81,10 @@ function evaluateSong(song: Song, request: RecommendationRequest): SongRecommend
   }
 }
 
-/** 말씀과 관련 있는 찬양을 점수가 높은 순서로 반환한다. */
+/** 말씀과 관련 있는 찬양을 점수가 높은 순서로 반환한다. 근거 데이터가 부족한 찬양은 추천하지 않는다. */
 export function rankSongs(songs: Song[], request: RecommendationRequest): SongRecommendation[] {
   return songs
+    .filter(({ recommendationStatus }) => recommendationStatus === 'ready')
     .flatMap((song) => evaluateSong(song, request) ?? [])
     .toSorted((a, b) => b.score - a.score || a.song.title.localeCompare(b.song.title, 'ko'))
 }

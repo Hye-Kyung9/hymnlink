@@ -31,10 +31,20 @@ export function toSetlistPath(setlistId: string) {
   return generatePath(ROUTES.SETLIST_DETAIL, { id: setlistId })
 }
 
+export function toLatestVideoPath(videoId: string) {
+  return generatePath(ROUTES.LATEST_VIDEO, { videoId })
+}
+
 export const SEARCH_PARAMS = {
   QUERY: 'q',
   /** 검색된 여러 구절 중 선택한 구절의 id */
   PASSAGE: 'passage',
+  /** 최신 찬양에서 고른 워십팀의 id */
+  TEAM: 'team',
+  /** 'youtube'이면 불러온 영상이 아니라 YouTube 전체에서 찾은 결과를 보여 준다. */
+  SOURCE: 'source',
+  /** 목록에서 펼쳐 둔 영상 수. 상세 화면에서 돌아와도 같은 위치가 보이게 한다. */
+  COUNT: 'count',
 } as const
 
 export type SearchRoute = typeof ROUTES.BIBLE_SEARCH | typeof ROUTES.SONG_SEARCH

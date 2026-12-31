@@ -12,7 +12,7 @@ function countSharedReferences(a: Song, b: Song) {
 /** 주제가 하나 이상 같은 찬양을, 같은 말씀과 키워드를 많이 나눌수록 앞에 둔다. */
 export function rankSimilarSongs(song: Song, songs: Song[]): Song[] {
   return songs
-    .filter(({ id }) => id !== song.id)
+    .filter(({ id, recommendationStatus }) => id !== song.id && recommendationStatus === 'ready')
     .map((candidate) => ({
       candidate,
       themeCount: matchThemes(song.themes, candidate.themes).length,

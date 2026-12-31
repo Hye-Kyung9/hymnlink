@@ -5,6 +5,12 @@ const DATE_FORMAT = new Intl.DateTimeFormat('ko-KR', {
   weekday: 'long',
 })
 
+const SHORT_DATE_FORMAT = new Intl.DateTimeFormat('ko-KR', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+})
+
 const DATE_TIME_FORMAT = new Intl.DateTimeFormat('ko-KR', {
   month: 'long',
   day: 'numeric',
@@ -23,6 +29,12 @@ export function toDateKey(date: Date) {
 export function formatDateKey(dateKey: string) {
   const date = new Date(`${dateKey}T00:00:00`)
   return Number.isNaN(date.getTime()) ? dateKey : DATE_FORMAT.format(date)
+}
+
+/** ISO 시각 → 2027년 1월 3일 */
+export function formatDate(isoDate: string) {
+  const date = new Date(isoDate)
+  return Number.isNaN(date.getTime()) ? isoDate : SHORT_DATE_FORMAT.format(date)
 }
 
 /** ISO 시각 → 1월 3일 오전 9:05 */

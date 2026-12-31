@@ -30,16 +30,20 @@ src/
 ├── components/  공용 UI (ui/는 shadcn/ui 원본)
 ├── features/    기능별 페이지, 훅, 전용 컴포넌트
 ├── services/    검색·추천 로직
-├── data/        성경 본문 로딩과 색인, mock 데이터, repository
+├── data/        성경 본문 로딩과 색인, YouTube 조회, mock 데이터, repository
 ├── stores/      Zustand 스토어 (LocalStorage)
 └── types/       도메인 타입
 ```
 
-데이터 흐름은 `features → services → data/repositories → data/mock` 한 방향입니다.
+데이터 흐름은 `features → services → data/repositories → data/*` 한 방향입니다.
 
 ## 성경 본문
 
 「성경전서 개역한글판」(대한성서공회) 66권 1,189장을 책별 JSON으로 담고 있습니다. 출처, 이용 조건, 대조 결과와 한계는 [docs/bible-data.md](docs/bible-data.md)에 있습니다.
+
+## 최신 찬양 (YouTube)
+
+API 키가 없어도 개발 서버에서는 예시 데이터로 동작합니다. 키 발급, 하루 한도, 워십팀 채널 관리 방법은 [docs/youtube.md](docs/youtube.md)에 있습니다.
 
 ## 데이터 원칙
 

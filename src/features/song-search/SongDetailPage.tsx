@@ -4,10 +4,11 @@ import { Link, useParams } from 'react-router'
 import { EmptyState } from '@/components/common/EmptyState'
 import { ErrorState } from '@/components/common/ErrorState'
 import { PageHeader } from '@/components/common/PageHeader'
-import { SongGrid } from '@/components/song/SongGrid'
-import { LinkedReferenceItem } from '@/components/bible/LinkedReferenceItem'
+import { SongConnections } from '@/components/song/SongConnections'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { YoutubeAttribution } from '@/components/youtube/YoutubeAttribution'
+import { YoutubePlayer } from '@/components/youtube/YoutubePlayer'
 import { ROUTES } from '@/constants/routes'
 import { SongOverview } from '@/features/song-search/SongOverview'
 import { useSongDetail } from '@/features/song-search/useSongDetail'
@@ -36,39 +37,29 @@ interface SongDetailContentProps {
   detail: SongDetail
 }
 
-function SongDetailContent({ detail: { song, similarSongs } }: SongDetailContentProps) {
+function SongDetailContent({ detail }: SongDetailContentProps) {
+  const { song } = detail
   return (
     <>
       <title>{`${song.title} | HymnLink`}</title>
       <SongOverview song={song} />
-      <section aria-labelledby="song-references" className="border-y bg-sage-soft/50">
-        <div className="page-container py-14 sm:py-16">
-          <h2
-            id="song-references"
-            className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl"
-          >
-            이 찬양에 담긴 말씀
-          </h2>
-          <ul className="mt-8 grid gap-5 lg:grid-cols-2">
-            {song.bibleReferences.map((reference) => (
-              <li key={reference.id} className="rounded-xl border bg-card p-5 sm:p-6">
-                <LinkedReferenceItem reference={reference} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-      {similarSongs.length > 0 && (
-        <section aria-labelledby="similar-songs" className="page-container py-14 sm:py-16">
-          <h2
-            id="similar-songs"
-            className="mb-8 font-serif text-2xl font-semibold tracking-tight sm:text-3xl"
-          >
-            비슷한 주제의 찬양
-          </h2>
-          <SongGrid songs={similarSongs} />
+      {song.youtubeVideoId && song.youtubeUrl && (
+        <section aria-labelledby="song-video" className="page-container pb-14 sm:pb-16">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+            <h2
+              id="song-video"
+              className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl"
+            >
+              공식 영상
+            </h2>
+            <YoutubeAttribution href={song.youtubeUrl} label="YouTube에서 보기" />
+          </div>
+          <div className="max-w-4xl">
+            <YoutubePlayer videoId={song.youtubeVideoId} title={song.title} />
+          </div>
         </section>
       )}
+      <SongConnections detail={detail} />
     </>
   )
 }

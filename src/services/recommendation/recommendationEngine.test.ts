@@ -36,6 +36,14 @@ describe('rankSongs', () => {
     expect(first?.matchedKeywords).not.toContain('임재')
   })
 
+  it('근거 데이터가 부족한 찬양은 추천하지 않는다', () => {
+    const insufficient = songs.map((song) => ({
+      ...song,
+      recommendationStatus: 'insufficient_data' as const,
+    }))
+    expect(rankSongs(insufficient, toRequest('psalm-42-1-2'))).toEqual([])
+  })
+
   it('주제 이름만 같은 찬양은 추천하지 않는다', () => {
     const request = { referenceId: null, label: '입력한 본문', keywords: [] }
     expect(rankSongs(songs, { ...request, themes: ['faith', 'peace'] })).toEqual([])

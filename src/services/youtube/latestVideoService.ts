@@ -1,0 +1,73 @@
+import { songRepository } from '@/data/repositories/songRepository'
+import { youtubeRepository } from '@/data/repositories/youtubeRepository'
+import { getSongDetail, type SongDetail } from '@/services/song/songService'
+import { findSameTitleSongs } from '@/services/youtube/videoMatcher'
+import { loadChannels } from '@/services/youtube/worshipTeamService'
+import type { Song } from '@/types/song.types'
+import type { YoutubeSearchRequest, YoutubeVideo, YoutubeVideoPage } from '@/types/youtube.types'
+
+/** 개발용 예시 데이터를 쓰고 있는지. 화면에 반드시 표시한다. */
+export const IS_SAMPLE_YOUTUBE = youtubeRepository.isSample
+
+export interface LatestVideos {
+  videos: YoutubeVideo[]
+  /** 영상을 불러오지 못한 채널 이름 */
+  failedChannels: string[]
+}
+
+/** 등록된 모든 팀의 최근 영상을 업로드 순으로 합친다. 일부 채널이 실패해도 나머지는 보여 준다. */
+export async function getLatestVideos(): Promise<LatestVideos> {
+  const channels = await loadChannels()
+  const results = await Promise.allSettled(
+    channels.map(({ uploadsPlaylistId }) => youtubeRepository.findUploads(uploadsPlaylistId, null)),
+  )
+
+  const failure = results.find((result) => result.status === 'rejected')
+  if (failure && results.every(({ status }) => status === 'rejected')) throw failure.reason
+
+  return {
+    videos: results
+      .flatMap((result) => (result.status === 'fulfilled' ? result.value.videos : []))
+      .toSorted((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
+    failedChannels: channels
+      .filter((_, index) => results[index]?.status === 'rejected')
+      .map(({ title }) => title),
+  }
+}
+
+export async function getChannelVideos(
+  channelId: string,
+  pageToken: string | null,
+): Promise<YoutubeVideoPage> {
+  const channel = (await loadChannels()).find(({ id }) => id === channelId)
+  if (!channel) return { videos: [], nextPageToken: null }
+  return youtubeRepository.findUploads(channel.uploadsPlaylistId, pageToken)
+}
+
+/** 하루 100번뿐인 검색을 쓴다. 이용자가 직접 요청했을 때만 부른다. */
+export async function searchYoutube(request: YoutubeSearchRequest): Promise<YoutubeVideoPage> {
+  return youtubeRepository.searchVideos(request)
+}
+
+export interface VideoDetail {
+  video: YoutubeVideo
+  /** 이 영상이 공식 영상으로 등록된 찬양 */
+  linkedSong: SongDetail | null
+  /** 등록된 영상은 아니지만 제목이 같은 찬양. 같은 곡인지는 확인되지 않았다. */
+  sameTitleSongs: Song[]
+}
+
+export async function getVideoDetail(videoId: string): Promise<VideoDetail | null> {
+  const [video, songs] = await Promise.all([
+    youtubeRepository.findVideo(videoId),
+    songRepository.findAll(),
+  ])
+  if (!video) return null
+
+  const linkedSong = songs.find(({ youtubeVideoId }) => youtubeVideoId === videoId)
+  return {
+    video,
+    linkedSong: linkedSong ? await getSongDetail(linkedSong.id) : null,
+    sameTitleSongs: linkedSong ? [] : findSameTitleSongs(video.title, songs),
+  }
+}

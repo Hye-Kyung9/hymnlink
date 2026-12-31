@@ -2,6 +2,7 @@ import { SONG_BIBLE_LINKS } from '@/data/mock/songBibleLinks'
 import { SONGS } from '@/data/mock/songs'
 import { bibleRepository } from '@/data/repositories/bibleRepository'
 import type { LinkedBibleReference, Song } from '@/types/song.types'
+import { toYoutubeWatchUrl } from '@/utils/youtubeUrl'
 
 /** 찬양 레코드에 연결된 성경 구절을 합쳐서 반환한다. */
 async function findAll(): Promise<Song[]> {
@@ -10,6 +11,7 @@ async function findAll(): Promise<Song[]> {
 
   return SONGS.map((song) => ({
     ...song,
+    youtubeUrl: song.youtubeVideoId ? toYoutubeWatchUrl(song.youtubeVideoId) : null,
     bibleReferences: SONG_BIBLE_LINKS.filter((link) => link.songId === song.id).flatMap(
       ({ bibleReferenceId, reason, source }): LinkedBibleReference[] => {
         const reference = referencesById.get(bibleReferenceId)

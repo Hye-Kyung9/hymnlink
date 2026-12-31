@@ -6,6 +6,7 @@ import { DAILY_PASSAGE_IDS } from '@/data/mock/dailyPassages'
 import { PASSAGE_METADATA } from '@/data/mock/passageMetadata'
 import { SONG_BIBLE_LINKS } from '@/data/mock/songBibleLinks'
 import { SONGS } from '@/data/mock/songs'
+import { WORSHIP_TEAMS } from '@/data/worshipTeams'
 
 const songIds = new Set(SONGS.map(({ id }) => id))
 const referenceIds = new Set(PASSAGE_METADATA.map(({ id }) => id))
@@ -45,5 +46,29 @@ describe('mock 데이터', () => {
 
   it('오늘의 말씀에는 항상 연결된 찬양이 있다', () => {
     expect(DAILY_PASSAGE_IDS.filter((id) => !linkedReferenceIds.has(id))).toEqual([])
+  })
+})
+
+describe('YouTube 데이터', () => {
+  it('영상 id의 형태가 맞고 한 영상은 한 찬양에만 연결된다', () => {
+    const videoIds = SONGS.flatMap(({ youtubeVideoId }) => youtubeVideoId ?? [])
+    expect(videoIds.filter((id) => !/^[\w-]{11}$/.test(id))).toEqual([])
+    expect(new Set(videoIds).size).toBe(videoIds.length)
+  })
+
+  it('이용 권한을 확인하지 않은 가사를 가진 것으로 표시하지 않는다', () => {
+    const invalid = SONGS.filter(
+      ({ lyricsStatus, lyricsSource, lyricsPermissionStatus }) =>
+        lyricsStatus === 'available' &&
+        (!lyricsSource || !['licensed', 'public_domain'].includes(lyricsPermissionStatus)),
+    )
+    expect(invalid).toEqual([])
+  })
+
+  it('워십팀 채널은 형태가 맞고 겹치지 않는다', () => {
+    const channels = WORSHIP_TEAMS.flatMap(({ channel }) => channel ?? [])
+    expect(channels.filter(({ id }) => !/^UC[\w-]{22}$/.test(id))).toEqual([])
+    expect(new Set(channels.map(({ id }) => id)).size).toBe(channels.length)
+    expect(new Set(WORSHIP_TEAMS.map(({ id }) => id)).size).toBe(WORSHIP_TEAMS.length)
   })
 })
