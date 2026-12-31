@@ -17,6 +17,8 @@ export interface SetlistItem {
 /** 콘티 안의 한 순서. 같은 찬양을 두 번 넣을 수 있어 별도의 id를 가진다. */
 export interface SetlistSong extends SetlistItem {
   id: string
+  /** 이 순서를 준비하며 남긴 메모 */
+  memo: string
 }
 
 export interface Setlist {

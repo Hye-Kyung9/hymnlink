@@ -34,9 +34,10 @@ interface SetlistSongListProps {
   items: SetlistSong[]
   onMove: (fromIndex: number, toIndex: number) => void
   onRemove: (index: number) => void
+  onMemoChange?: (index: number, memo: string) => void
 }
 
-export function SetlistSongList({ items, onMove, onRemove }: SetlistSongListProps) {
+export function SetlistSongList({ items, onMove, onRemove, onMemoChange }: SetlistSongListProps) {
   const { data: songs, isPending, isError, refetch } = useSongs()
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -98,6 +99,7 @@ export function SetlistSongList({ items, onMove, onRemove }: SetlistSongListProp
               order={index + 1}
               song={findSong(item.songId)}
               onRemove={() => onRemove(index)}
+              onMemoChange={onMemoChange ? (memo) => onMemoChange(index, memo) : undefined}
             />
           ))}
         </ol>

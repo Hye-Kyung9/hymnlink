@@ -88,13 +88,13 @@ export const router = createBrowserRouter([
       {
         path: ROUTES.DEVOTIONS,
         lazy: async () => ({
-          Component: (await import('@/features/devotion/DevotionsPage')).DevotionsPage,
+          Component: (await import('@/features/devotion/DevotionRedirect')).DevotionRedirect,
         }),
       },
       {
         path: ROUTES.DEVOTION_DETAIL,
         lazy: async () => ({
-          Component: (await import('@/features/devotion/DevotionEditorPage')).DevotionEditorPage,
+          Component: (await import('@/features/devotion/DevotionRedirect')).DevotionRedirect,
         }),
       },
       {
@@ -106,7 +106,8 @@ export const router = createBrowserRouter([
       {
         path: ROUTES.SETLIST_DETAIL,
         lazy: async () => ({
-          Component: (await import('@/features/setlists/SetlistEditorPage')).SetlistEditorPage,
+          Component: (await import('@/features/preparation/PreparationEditorPage'))
+            .PreparationEditorPage,
         }),
       },
       { path: '*', element: <NotFoundPage /> },

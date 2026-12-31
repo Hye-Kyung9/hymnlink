@@ -57,7 +57,7 @@ export function toVideoItem(
 }
 
 export function createSetlistSong(item: SetlistItem): SetlistSong {
-  return { id: createId(), ...item }
+  return { id: createId(), memo: '', ...item }
 }
 
 function updateVideos(setlist: Setlist, update: (video: SetlistVideo) => SetlistVideo): Setlist {

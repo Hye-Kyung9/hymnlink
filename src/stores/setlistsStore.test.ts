@@ -163,7 +163,7 @@ describe('setlistsStore', () => {
       )
       const { useSetlistsStore } = await openStore()
       expect(useSetlistsStore.getState().setlists[0]?.songs).toEqual([
-        { id: '1', songId: 'way-maker', video: null },
+        { id: '1', songId: 'way-maker', video: null, memo: '' },
       ])
     })
   })

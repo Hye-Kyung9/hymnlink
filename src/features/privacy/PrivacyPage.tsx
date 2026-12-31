@@ -3,7 +3,7 @@ import { PageHeader } from '@/components/common/PageHeader'
 const SECTIONS = [
   {
     title: 'HymnLink가 저장하는 정보',
-    body: 'HymnLink는 회원 가입이 없고 이름이나 연락처를 받지 않습니다. 즐겨찾기, 묵상 노트, 콘티(담은 YouTube 영상의 제목과 링크 포함)는 이용 중인 브라우저에만 저장되며 HymnLink 서버로 보내지 않습니다. 같은 브라우저를 함께 쓰는 사람은 볼 수 있고, 브라우저의 사이트 데이터를 지우면 함께 삭제됩니다.',
+    body: 'HymnLink는 회원 가입이 없고 이름이나 연락처를 받지 않습니다. 즐겨찾기, 예배 준비 기록(묵상과 콘티, 담은 YouTube 영상의 제목과 링크 포함)은 이용 중인 브라우저에만 저장되며 HymnLink 서버로 보내지 않습니다. 같은 브라우저를 함께 쓰는 사람은 볼 수 있고, 브라우저의 사이트 데이터를 지우면 함께 삭제됩니다.',
   },
   {
     title: 'YouTube 이용',

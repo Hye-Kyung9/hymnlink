@@ -28,7 +28,6 @@ interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { label: '홈', to: ROUTES.HOME },
   { label: '말씀 탐색', to: ROUTES.BIBLE_SEARCH },
-  { label: '묵상 노트', to: ROUTES.DEVOTIONS },
   { label: '찬양 탐색', to: ROUTES.SONG_SEARCH, relatedPaths: [ROUTES.CATEGORIES, '/artists'] },
   { label: '콘티 만들기', to: ROUTES.SETLISTS },
   { label: '워십팀 최신 영상', to: ROUTES.LATEST },
