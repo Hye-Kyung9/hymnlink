@@ -19,4 +19,9 @@ async function findAll(): Promise<Song[]> {
   }))
 }
 
-export const songRepository = { findAll }
+async function findById(id: string): Promise<Song | null> {
+  const songs = await findAll()
+  return songs.find((song) => song.id === id) ?? null
+}
+
+export const songRepository = { findAll, findById }

@@ -9,10 +9,12 @@ import { toSearchPath } from '@/utils/paths'
 
 interface LinkedReferenceItemProps {
   reference: LinkedBibleReference
+  /** 처음부터 본문을 펼쳐 둔다. */
+  isTextOpen?: boolean
 }
 
 /** 찬양과 이어진 구절과 그 이유. 본문은 펼쳐서 읽는다. */
-export function LinkedReferenceItem({ reference }: LinkedReferenceItemProps) {
+export function LinkedReferenceItem({ reference, isTextOpen = false }: LinkedReferenceItemProps) {
   const label = formatReference(reference)
 
   return (
@@ -27,7 +29,7 @@ export function LinkedReferenceItem({ reference }: LinkedReferenceItemProps) {
         <LinkSourceBadge source={reference.source} />
       </div>
       <p className="mt-2 leading-relaxed">{reference.reason}</p>
-      <details className="group mt-2">
+      <details open={isTextOpen} className="group mt-2">
         <summary className="flex w-fit cursor-pointer list-none items-center gap-1 rounded-sm py-1 text-sm font-medium text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
           본문 읽기
           <span className="sr-only">: {label}</span>

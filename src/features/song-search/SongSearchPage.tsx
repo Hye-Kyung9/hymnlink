@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/common/PageHeader'
 import { SearchExamples } from '@/components/common/SearchExamples'
 import { SearchForm } from '@/components/common/SearchForm'
 import { ROUTES } from '@/constants/routes'
+import { FavoriteSongsSection } from '@/features/favorites/FavoriteSongsSection'
 import { SongSearchResults } from '@/features/song-search/SongSearchResults'
 import { SEARCH_PARAMS, toSearchPath } from '@/utils/paths'
 
@@ -50,7 +51,10 @@ export function SongSearchPage() {
           {query ? (
             <SongSearchResults query={query} />
           ) : (
-            <SearchExamples route={ROUTES.SONG_SEARCH} groups={EXAMPLE_GROUPS} />
+            <div className="space-y-14">
+              <SearchExamples route={ROUTES.SONG_SEARCH} groups={EXAMPLE_GROUPS} />
+              <FavoriteSongsSection />
+            </div>
           )}
         </div>
       </div>

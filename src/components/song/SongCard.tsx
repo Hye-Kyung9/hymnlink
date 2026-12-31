@@ -1,6 +1,7 @@
 import { BookOpen } from 'lucide-react'
 import { Link } from 'react-router'
 
+import { FavoriteButton } from '@/components/song/FavoriteButton'
 import { SongCover } from '@/components/song/SongCover'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -19,26 +20,29 @@ export function SongCard({ song }: SongCardProps) {
   const [mainReference] = song.bibleReferences
 
   return (
-    <Link to={toSongPath(song.id)} className="group block rounded-lg">
-      <SongCover song={song} className="transition-opacity group-hover:opacity-90" />
-      <h3 className="mt-3 line-clamp-2 leading-snug font-semibold underline-offset-4 group-hover:underline">
-        {song.title}
-      </h3>
-      <p className="mt-1 truncate text-sm text-muted-foreground">{song.artist}</p>
-      {mainReference && (
-        <p className="mt-2 flex items-center gap-1.5 text-sm text-sage">
-          <BookOpen className="size-3.5 shrink-0" aria-hidden="true" />
-          {formatReference(mainReference)}
-        </p>
-      )}
-      <div className="mt-2.5 flex flex-wrap gap-1.5">
-        {song.themes.slice(0, MAX_VISIBLE_THEMES).map((theme) => (
-          <Badge key={theme} variant="secondary">
-            {THEME_LABELS[theme]}
-          </Badge>
-        ))}
-      </div>
-    </Link>
+    <article className="relative">
+      <Link to={toSongPath(song.id)} className="group block rounded-lg">
+        <SongCover song={song} className="transition-opacity group-hover:opacity-90" />
+        <h3 className="mt-3 line-clamp-2 leading-snug font-semibold underline-offset-4 group-hover:underline">
+          {song.title}
+        </h3>
+        <p className="mt-1 truncate text-sm text-muted-foreground">{song.artist}</p>
+        {mainReference && (
+          <p className="mt-2 flex items-center gap-1.5 text-sm text-sage">
+            <BookOpen className="size-3.5 shrink-0" aria-hidden="true" />
+            {formatReference(mainReference)}
+          </p>
+        )}
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          {song.themes.slice(0, MAX_VISIBLE_THEMES).map((theme) => (
+            <Badge key={theme} variant="secondary">
+              {THEME_LABELS[theme]}
+            </Badge>
+          ))}
+        </div>
+      </Link>
+      <FavoriteButton song={song} className="absolute top-2 right-2" />
+    </article>
   )
 }
 

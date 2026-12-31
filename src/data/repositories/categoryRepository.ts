@@ -7,7 +7,10 @@ async function findAll(): Promise<Category[]> {
 
   return CATEGORIES.map(({ relatedBibleReferenceIds, ...category }) => ({
     ...category,
-    relatedBibleReferences: references.filter(({ id }) => relatedBibleReferenceIds.includes(id)),
+    // 대표 구절이 앞에 오도록 데이터에 적힌 순서를 지킨다.
+    relatedBibleReferences: relatedBibleReferenceIds.flatMap(
+      (referenceId) => references.find(({ id }) => id === referenceId) ?? [],
+    ),
   }))
 }
 
