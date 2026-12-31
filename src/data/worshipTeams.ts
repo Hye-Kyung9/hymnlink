@@ -51,9 +51,13 @@ export const WORSHIP_TEAMS: WorshipTeamRecord[] = [
     },
   },
   {
-    id: 'so-jinyoung',
-    name: '소진영',
-    channel: null,
+    id: 'isaiah6tyone',
+    name: '아이자야씩스티원',
+    channel: {
+      id: 'UCCJMY5J7tSmopE6kuRNs1Zw',
+      officialUrl: 'https://www.youtube.com/@i6tyone',
+      evidence: 'official_site',
+    },
   },
   {
     id: 'elevation',
