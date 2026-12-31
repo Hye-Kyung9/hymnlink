@@ -1,4 +1,11 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* shadcn/ui가 쓰는 상태 변형. Radix는 data-state 속성으로 상태를 알린다. */
+@custom-variant data-open (&[data-state='open']);
+@custom-variant data-closed (&[data-state='closed']);
+/* 다크 모드는 지원하지 않는다. OS 설정에 따라 dark: 스타일이 섞이지 않게 클래스 방식으로 고정한다. */
+@custom-variant dark (&:is(.dark *));
 
 /*
  * 디자인 토큰
