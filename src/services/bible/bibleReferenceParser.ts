@@ -1,4 +1,5 @@
 import { BIBLE_BOOKS, type BibleBook } from '@/constants/bibleBooks'
+import { formatChapter, formatReference } from '@/utils/formatReference'
 
 export interface ParsedReference {
   book: BibleBook
@@ -48,7 +49,11 @@ export function parseBibleReference(input: string): ParsedReference | null {
 /** 예: 시편, 시편 23편, 요한복음 3장, 요한복음 3:16 */
 export function formatParsedReference({ book, chapter, verses }: ParsedReference) {
   if (chapter === null) return book.name
-  if (!verses) return `${book.name} ${chapter}${book.name === '시편' ? '편' : '장'}`
-  const range = verses.start === verses.end ? verses.start : `${verses.start}-${verses.end}`
-  return `${book.name} ${chapter}:${range}`
+  if (!verses) return formatChapter(book.name, chapter)
+  return formatReference({
+    bookName: book.name,
+    chapter,
+    verseStart: verses.start,
+    verseEnd: verses.end,
+  })
 }

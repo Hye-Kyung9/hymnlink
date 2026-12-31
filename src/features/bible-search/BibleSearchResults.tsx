@@ -1,12 +1,13 @@
-import { BookOpen, SearchX } from 'lucide-react'
-import type { ReactNode } from 'react'
-import { Link } from 'react-router'
+import { SearchX } from 'lucide-react'
+import { Fragment, type ReactNode } from 'react'
 
+import { VerseMatches } from '@/components/bible/VerseMatches'
+import { VerseText } from '@/components/bible/VerseText'
 import { EmptyState } from '@/components/common/EmptyState'
 import { ErrorState } from '@/components/common/ErrorState'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { ROUTES } from '@/constants/routes'
+import type { BibleBook } from '@/constants/bibleBooks'
+import { ChapterGrid } from '@/components/bible/ChapterGrid'
 import { PassagePanel } from '@/features/bible-search/PassagePanel'
 import { PassagePicker } from '@/features/bible-search/PassagePicker'
 import {
@@ -14,11 +15,13 @@ import {
   RecommendedSongsSkeleton,
 } from '@/features/bible-search/RecommendedSongs'
 import { useBibleSearch } from '@/features/bible-search/useBibleSearch'
-import type { BibleReference } from '@/types/bible.types'
-import { formatReference } from '@/utils/formatReference'
-import { toSearchPath } from '@/utils/paths'
+import type { VersesResult } from '@/services/bible/bibleSearchService'
+import type { BibleReference, BibleVerse } from '@/types/bible.types'
+import { formatChapter, formatReference } from '@/utils/formatReference'
+import { toChapterPath } from '@/utils/paths'
 
 const PASTED_TEXT_LABEL = '입력한 본문'
+const MAX_PREVIEW_VERSES = 10
 
 interface BibleSearchResultsProps {
   query: string
@@ -39,7 +42,7 @@ export function BibleSearchResults({ query, selectedPassageId }: BibleSearchResu
         <FoundPassages
           query={query}
           passages={result.passages}
-          notice={result.notice}
+          isTextQuery={result.isTextQuery}
           selectedPassageId={selectedPassageId}
         />
       )
@@ -51,7 +54,7 @@ export function BibleSearchResults({ query, selectedPassageId }: BibleSearchResu
             <PassagePanel
               title={PASTED_TEXT_LABEL}
               text={text}
-              summary="등록된 구절과 일치하지 않아, 본문에 나온 단어로 주제를 추정했습니다."
+              summary="성경 본문과 일치하는 구절이 없어, 본문에 나온 단어로 주제를 추정했습니다."
               themes={themes}
               keywords={keywords}
             />
@@ -64,8 +67,12 @@ export function BibleSearchResults({ query, selectedPassageId }: BibleSearchResu
         />
       )
     }
-    case 'unregistered':
-      return <UnregisteredPassage label={result.label} passages={result.sameBookPassages} />
+    case 'verses':
+      return <UnlistedVerses result={result} />
+    case 'book':
+      return <BookResult book={result.book} />
+    case 'matches':
+      return <VerseMatches key={query} query={query} />
     case 'invalid':
       return (
         <EmptyState
@@ -88,20 +95,19 @@ export function BibleSearchResults({ query, selectedPassageId }: BibleSearchResu
 interface FoundPassagesProps {
   query: string
   passages: BibleReference[]
-  notice: string | null
+  isTextQuery: boolean
   selectedPassageId: string | null
 }
 
-function FoundPassages({ query, passages, notice, selectedPassageId }: FoundPassagesProps) {
+function FoundPassages({ query, passages, isTextQuery, selectedPassageId }: FoundPassagesProps) {
   const selected = passages.find(({ id }) => id === selectedPassageId) ?? passages[0]
   if (!selected) return null
 
   const label = formatReference(selected)
-  const { id, text, summary, themes, keywords } = selected
+  const { id, bookId, bookName, chapter, verseStart, text, summary, themes, keywords } = selected
 
   return (
     <div className="space-y-8">
-      {notice && <p className="rounded-lg bg-gold-soft px-4 py-3 text-sm">{notice}</p>}
       {passages.length > 1 && (
         <PassagePicker query={query} passages={passages} selectedId={selected.id} />
       )}
@@ -113,46 +119,95 @@ function FoundPassages({ query, passages, notice, selectedPassageId }: FoundPass
             summary={summary}
             themes={themes}
             keywords={keywords}
+            chapterLink={toChapterLink(bookId, bookName, chapter, verseStart)}
           />
         }
         songs={<RecommendedSongs request={{ referenceId: id, label, themes, keywords }} />}
       />
+      {isTextQuery && (
+        <div className="border-t pt-10">
+          <VerseMatches key={query} query={query} />
+        </div>
+      )}
     </div>
   )
 }
 
-interface UnregisteredPassageProps {
-  label: string
-  passages: BibleReference[]
+interface UnlistedVersesProps {
+  result: VersesResult
 }
 
-function UnregisteredPassage({ label, passages }: UnregisteredPassageProps) {
+/** 추천 메타데이터가 없는 구절. 본문을 보여 주고, 추천 기준이 무엇인지 밝힌다. */
+function UnlistedVerses({ result }: UnlistedVersesProps) {
+  const { label, verses, themes, keywords, basis } = result
+  const [first] = verses
+  if (!first) return null
+
+  const summary = basis
+    ? `겹치는 구절인 ${formatReference(basis)}의 주제를 기준으로 찬양을 찾았습니다.`
+    : themes.length > 0
+      ? '아직 사람이 정리한 주제가 없어, 본문에 나온 단어로 주제를 추정했습니다.'
+      : '아직 사람이 정리한 주제가 없고, 본문의 단어만으로는 주제를 추정하기 어렵습니다.'
+
   return (
-    <EmptyState
-      icon={BookOpen}
-      title={`${label} 말씀은 아직 준비 중입니다`}
-      description={
-        passages.length > 0
-          ? '본문을 직접 붙여 넣어 검색하거나, 같은 책의 다른 말씀을 살펴보세요.'
-          : '본문을 직접 붙여 넣으면 주제에 맞는 찬양을 찾아드립니다.'
+    <ResultLayout
+      passage={
+        <PassagePanel
+          title={label}
+          text={<VersePreview verses={verses} />}
+          summary={summary}
+          themes={themes}
+          keywords={keywords}
+          chapterLink={toChapterLink(first.bookId, first.bookName, first.chapter, first.verse)}
+        />
       }
-      action={
-        passages.length > 0 && (
-          <ul className="flex flex-wrap justify-center gap-2">
-            {passages.map((passage) => (
-              <li key={passage.id}>
-                <Button asChild variant="outline" size="sm">
-                  <Link to={toSearchPath(ROUTES.BIBLE_SEARCH, formatReference(passage))}>
-                    {formatReference(passage)}
-                  </Link>
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )
+      songs={
+        <RecommendedSongs request={{ referenceId: basis?.id ?? null, label, themes, keywords }} />
       }
     />
   )
+}
+
+/** 여러 절이면 절 번호를 붙이고, 길면 앞부분만 보여 준다. */
+function VersePreview({ verses }: { verses: BibleVerse[] }) {
+  const hiddenCount = verses.length - MAX_PREVIEW_VERSES
+  return (
+    <>
+      {verses.slice(0, MAX_PREVIEW_VERSES).map((verse) => (
+        <Fragment key={verse.verse}>
+          {verses.length > 1 && (
+            <sup className="mr-1 font-sans text-xs font-semibold text-sage">{verse.verse}</sup>
+          )}
+          <VerseText verse={verse} />{' '}
+        </Fragment>
+      ))}
+      {hiddenCount > 0 && (
+        <span className="font-sans text-sm text-muted-foreground">… 외 {hiddenCount}절</span>
+      )}
+    </>
+  )
+}
+
+function BookResult({ book }: { book: BibleBook }) {
+  return (
+    <section aria-labelledby="book-result-title">
+      <h2 id="book-result-title" className="text-xl font-semibold">
+        {book.name}
+      </h2>
+      <p className="mt-1 mb-4 text-muted-foreground">
+        장을 골라 본문을 읽고, 구절에 어울리는 찬양을 찾아보세요.
+      </p>
+      <ChapterGrid book={book} />
+    </section>
+  )
+}
+
+/** 장의 처음부터 읽을 때는 특정 절을 가리키지 않는다. */
+function toChapterLink(bookId: string, bookName: string, chapter: number, verse: number) {
+  return {
+    label: formatChapter(bookName, chapter),
+    to: toChapterPath(bookId, chapter, verse > 1 ? verse : undefined),
+  }
 }
 
 interface ResultLayoutProps {

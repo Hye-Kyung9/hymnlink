@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
-import { BIBLE_REFERENCES } from '@/data/mock/bibleReferences'
+import { bibleRepository } from '@/data/repositories/bibleRepository'
 import { songRepository } from '@/data/repositories/songRepository'
 import { rankSongs } from '@/services/recommendation/recommendationEngine'
 import type { RecommendationRequest } from '@/types/recommendation.types'
 import { formatReference } from '@/utils/formatReference'
 
+const references = await bibleRepository.findAll()
+
 function toRequest(referenceId: string): RecommendationRequest {
-  const reference = BIBLE_REFERENCES.find(({ id }) => id === referenceId)
+  const reference = references.find(({ id }) => id === referenceId)
   if (!reference) throw new Error(`없는 구절: ${referenceId}`)
   const { themes, keywords } = reference
   return { referenceId, label: formatReference(reference), themes, keywords }
@@ -17,7 +19,7 @@ const songs = await songRepository.findAll()
 
 describe('rankSongs', () => {
   it('모든 구절에서 직접 연결된 찬양이 계산된 추천보다 앞에 온다', () => {
-    for (const { id } of BIBLE_REFERENCES) {
+    for (const { id } of references) {
       const sources = rankSongs(songs, toRequest(id)).map(({ source }) => source)
       expect(sources[0], id).not.toBe('rule')
       expect(sources.lastIndexOf('ai'), id).toBeLessThan(

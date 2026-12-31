@@ -27,6 +27,10 @@ export default defineConfig([
     },
   },
   {
+    files: ['scripts/**/*.ts'],
+    languageOptions: { globals: globals.node },
+  },
+  {
     // shadcn/ui 원본은 컴포넌트와 variants를 한 파일에서 export한다.
     files: ['src/components/ui/**/*.tsx'],
     rules: { 'react-refresh/only-export-components': 'off' },

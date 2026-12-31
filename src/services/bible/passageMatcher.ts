@@ -1,6 +1,6 @@
 import { THEME_LABELS } from '@/constants/themes'
 import type { BibleReference } from '@/types/bible.types'
-import { normalizeText } from '@/utils/normalizeText'
+import { toSearchText } from '@/utils/searchText'
 
 const SCORES = { PHRASE: 8, KEYWORD: 4, THEME: 3, TEXT: 2, SUMMARY: 1 }
 /** 여러 구절에 두루 나와 검색 의도를 드러내지 못하는 말 */
@@ -25,16 +25,16 @@ function toPassages(scored: ScoredPassage[]) {
 }
 
 function scoreWord(passage: BibleReference, word: string) {
-  const keywords = passage.keywords.map(normalizeText)
+  const keywords = passage.keywords.map(toSearchText)
   // '비', '왕' 같은 한 글자는 다른 단어에 섞여 있기 쉬워 키워드와 똑같을 때만 인정한다.
   if (word.length === 1) return keywords.includes(word) ? SCORES.KEYWORD : 0
 
-  const themes = passage.themes.map((theme) => normalizeText(THEME_LABELS[theme]))
+  const themes = passage.themes.map((theme) => toSearchText(THEME_LABELS[theme]))
   return (
     (keywords.some((keyword) => keyword.includes(word)) ? SCORES.KEYWORD : 0) +
     (themes.some((theme) => theme.includes(word)) ? SCORES.THEME : 0) +
-    (normalizeText(passage.book + passage.text).includes(word) ? SCORES.TEXT : 0) +
-    (normalizeText(passage.summary).includes(word) ? SCORES.SUMMARY : 0)
+    (toSearchText(passage.bookName + passage.text).includes(word) ? SCORES.TEXT : 0) +
+    (toSearchText(passage.summary).includes(word) ? SCORES.SUMMARY : 0)
   )
 }
 
@@ -46,15 +46,15 @@ function scoreWords(passage: BibleReference, words: string[]) {
 
 /** 본문, 키워드, 주제에서 검색어를 찾는다. */
 export function findPassagesByKeyword(passages: BibleReference[], query: string): BibleReference[] {
-  const phrase = normalizeText(query)
-  const words = query.split(/\s+/).map(normalizeText).filter(Boolean)
+  const phrase = toSearchText(query)
+  const words = query.split(/\s+/).map(toSearchText).filter(Boolean)
   if (words.length === 0) return []
 
   const exact = toPassages(
     passages.map((passage) => {
       const hasPhrase =
         phrase.length > 1 &&
-        [passage.text, ...passage.keywords].some((text) => normalizeText(text).includes(phrase))
+        [passage.text, ...passage.keywords].some((text) => toSearchText(text).includes(phrase))
       return { passage, score: scoreWords(passage, words) + (hasPhrase ? SCORES.PHRASE : 0) }
     }),
   )
@@ -69,7 +69,7 @@ export function findPassagesByKeyword(passages: BibleReference[], query: string)
 }
 
 function toCharPairs(text: string) {
-  const normalized = normalizeText(text)
+  const normalized = toSearchText(text)
   return new Set(
     Array.from({ length: Math.max(normalized.length - 1, 0) }, (_, index) =>
       normalized.slice(index, index + 2),
@@ -79,7 +79,7 @@ function toCharPairs(text: string) {
 
 /** 붙여 넣은 본문과 같은 구절을 찾는다. 일부만 넣거나 앞뒤 절까지 넣어도 찾을 수 있다. */
 export function findPassagesByText(passages: BibleReference[], text: string): BibleReference[] {
-  if (normalizeText(text).length < MIN_PASTED_LENGTH) return []
+  if (toSearchText(text).length < MIN_PASTED_LENGTH) return []
 
   const inputPairs = toCharPairs(text)
   return toPassages(

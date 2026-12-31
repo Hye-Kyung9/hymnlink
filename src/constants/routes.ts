@@ -1,6 +1,9 @@
 export const ROUTES = {
   HOME: '/',
   BIBLE_SEARCH: '/bible',
+  BIBLE_BOOKS: '/bible/books',
+  BIBLE_BOOK: '/bible/books/:bookId',
+  BIBLE_CHAPTER: '/bible/books/:bookId/:chapter',
   SONG_SEARCH: '/songs',
   SONG_DETAIL: '/songs/:id',
   CATEGORIES: '/categories',

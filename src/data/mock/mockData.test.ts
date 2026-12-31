@@ -1,26 +1,26 @@
 import { describe, expect, it } from 'vitest'
 
 import { THEME_LABELS } from '@/constants/themes'
-import { BIBLE_REFERENCES } from '@/data/mock/bibleReferences'
 import { CATEGORIES } from '@/data/mock/categories'
 import { DAILY_PASSAGE_IDS } from '@/data/mock/dailyPassages'
+import { PASSAGE_METADATA } from '@/data/mock/passageMetadata'
 import { SONG_BIBLE_LINKS } from '@/data/mock/songBibleLinks'
 import { SONGS } from '@/data/mock/songs'
 
 const songIds = new Set(SONGS.map(({ id }) => id))
-const referenceIds = new Set(BIBLE_REFERENCES.map(({ id }) => id))
+const referenceIds = new Set(PASSAGE_METADATA.map(({ id }) => id))
 const linkedReferenceIds = new Set(SONG_BIBLE_LINKS.map((link) => link.bibleReferenceId))
 
 describe('mock 데이터', () => {
   it('MVP 최소 수량을 충족한다', () => {
     expect(SONGS.length).toBeGreaterThanOrEqual(30)
-    expect(BIBLE_REFERENCES.length).toBeGreaterThanOrEqual(30)
+    expect(PASSAGE_METADATA.length).toBeGreaterThanOrEqual(30)
     expect(CATEGORIES.map(({ id }) => id).toSorted()).toEqual(Object.keys(THEME_LABELS).toSorted())
   })
 
   it('id가 중복되지 않는다', () => {
     expect(songIds.size).toBe(SONGS.length)
-    expect(referenceIds.size).toBe(BIBLE_REFERENCES.length)
+    expect(referenceIds.size).toBe(PASSAGE_METADATA.length)
   })
 
   it('모든 연결이 실제 찬양과 구절을 가리킨다', () => {

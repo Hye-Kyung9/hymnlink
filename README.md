@@ -11,14 +11,16 @@ npm install
 npm run dev
 ```
 
-| 명령                | 설명                       |
-| ------------------- | -------------------------- |
-| `npm run dev`       | 개발 서버                  |
-| `npm run build`     | 타입 검사 후 프로덕션 빌드 |
-| `npm run typecheck` | 타입 검사                  |
-| `npm run lint`      | ESLint                     |
-| `npm test`          | 단위 테스트 (Vitest)       |
-| `npm run format`    | Prettier 적용              |
+| 명령                     | 설명                                |
+| ------------------------ | ----------------------------------- |
+| `npm run dev`            | 개발 서버                           |
+| `npm run build`          | 타입 검사 후 프로덕션 빌드          |
+| `npm run typecheck`      | 타입 검사                           |
+| `npm run lint`           | ESLint                              |
+| `npm test`               | 단위 테스트 (Vitest)                |
+| `npm run format`         | Prettier 적용                       |
+| `npm run bible:validate` | 성경 데이터 검사                    |
+| `npm run bible:import`   | 성경 원본을 받아 책별 JSON으로 변환 |
 
 ## 구조
 
@@ -28,15 +30,20 @@ src/
 ├── components/  공용 UI (ui/는 shadcn/ui 원본)
 ├── features/    기능별 페이지, 훅, 전용 컴포넌트
 ├── services/    검색·추천 로직
-├── data/        mock 데이터와 repository
+├── data/        성경 본문 로딩과 색인, mock 데이터, repository
 ├── stores/      Zustand 스토어 (LocalStorage)
 └── types/       도메인 타입
 ```
 
 데이터 흐름은 `features → services → data/repositories → data/mock` 한 방향입니다.
 
+## 성경 본문
+
+「성경전서 개역한글판」(대한성서공회) 66권 1,189장을 책별 JSON으로 담고 있습니다. 출처, 이용 조건, 대조 결과와 한계는 [docs/bible-data.md](docs/bible-data.md)에 있습니다.
+
 ## 데이터 원칙
 
+- 성경 본문은 원본을 그대로 쓰고, 고치거나 다른 번역본과 섞지 않습니다.
 - 확인되지 않은 찬양 정보는 추측하지 않고 `null`로 둡니다.
 - 저작권이 있는 가사는 저장하지 않습니다.
 - 찬양과 말씀의 연결에는 이유와 출처(`editor` / `ai`)를 기록합니다. 사람이 검토한 연결만 `editor`로 표시합니다.

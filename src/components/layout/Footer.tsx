@@ -5,7 +5,7 @@ export function Footer() {
         <p>
           <span className="font-serif font-semibold text-primary">HymnLink</span> 말씀과 찬양을 잇다
         </p>
-        <p>성경 본문: 개역한글</p>
+        <p>성경 본문: 「성경전서 개역한글판」, 대한성서공회</p>
       </div>
     </footer>
   )

@@ -1,4 +1,5 @@
-import { useNavigate, useSearchParams } from 'react-router'
+import { BookOpen } from 'lucide-react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import { PageHeader } from '@/components/common/PageHeader'
 import { SearchExamples } from '@/components/common/SearchExamples'
@@ -53,6 +54,13 @@ export function BibleSearchPage() {
             onSearch={(value) => void navigate(toSearchPath(ROUTES.BIBLE_SEARCH, value))}
             longText={LONG_TEXT}
           />
+          <Link
+            to={ROUTES.BIBLE_BOOKS}
+            className="mt-2 flex w-fit items-center gap-1.5 rounded-sm py-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            <BookOpen className="size-4" aria-hidden="true" />
+            성경 책별로 읽으며 찾기
+          </Link>
         </div>
         <div className="mt-8">
           {query ? (

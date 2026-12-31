@@ -12,7 +12,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc -b",
-    "test": "vitest run"
+    "test": "vitest run",
+    "bible:import": "node scripts/bible/import.ts",
+    "bible:validate": "node scripts/bible/validate.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

@@ -20,6 +20,24 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        path: ROUTES.BIBLE_BOOKS,
+        lazy: async () => ({
+          Component: (await import('@/features/bible-reader/BibleBooksPage')).BibleBooksPage,
+        }),
+      },
+      {
+        path: ROUTES.BIBLE_BOOK,
+        lazy: async () => ({
+          Component: (await import('@/features/bible-reader/BookChaptersPage')).BookChaptersPage,
+        }),
+      },
+      {
+        path: ROUTES.BIBLE_CHAPTER,
+        lazy: async () => ({
+          Component: (await import('@/features/bible-reader/ChapterPage')).ChapterPage,
+        }),
+      },
+      {
         path: ROUTES.SONG_SEARCH,
         lazy: async () => ({
           Component: (await import('@/features/song-search/SongSearchPage')).SongSearchPage,

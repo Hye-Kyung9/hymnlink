@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { BIBLE_REFERENCES } from '@/data/mock/bibleReferences'
+import { bibleRepository } from '@/data/repositories/bibleRepository'
 import { formatParsedReference, parseBibleReference } from '@/services/bible/bibleReferenceParser'
 import { formatReference } from '@/utils/formatReference'
 
@@ -32,8 +32,8 @@ describe('parseBibleReference', () => {
     },
   )
 
-  it('화면에 표시하는 모든 구절 이름을 다시 해석할 수 있다', () => {
-    const labels = BIBLE_REFERENCES.map(formatReference)
+  it('화면에 표시하는 모든 구절 이름을 다시 해석할 수 있다', async () => {
+    const labels = (await bibleRepository.findAll()).map(formatReference)
     expect(labels.map(parseToLabel)).toEqual(labels)
   })
 })

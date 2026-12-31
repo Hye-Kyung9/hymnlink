@@ -27,7 +27,7 @@ export async function getDailyPassage(dateKey: string): Promise<DailyPassage> {
   return {
     reference,
     songs: songs.flatMap((song) => {
-      const link = song.bibleReferences.find((linked) => linked.id === reference.id)
+      const link = reference.relatedSongs.find(({ songId }) => songId === song.id)
       return link ? [{ song, reason: link.reason, source: link.source }] : []
     }),
   }
