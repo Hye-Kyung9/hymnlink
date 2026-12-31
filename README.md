@@ -1,0 +1,45 @@
+# HymnLink
+
+말씀과 찬양을 잇다. 성경 말씀과 찬양을 서로 연결해 탐색하고 예배 콘티를 구성하는 웹 서비스입니다.
+
+## 시작하기
+
+Node.js 22.22 이상이 필요합니다.
+
+```bash
+npm install
+npm run dev
+```
+
+| 명령                | 설명                       |
+| ------------------- | -------------------------- |
+| `npm run dev`       | 개발 서버                  |
+| `npm run build`     | 타입 검사 후 프로덕션 빌드 |
+| `npm run typecheck` | 타입 검사                  |
+| `npm run lint`      | ESLint                     |
+| `npm run format`    | Prettier 적용              |
+
+## 구조
+
+```
+src/
+├── app/         앱 진입점, 라우터, Provider
+├── components/  공용 UI (ui/는 shadcn/ui 원본)
+├── features/    기능별 페이지, 훅, 전용 컴포넌트
+├── services/    검색·추천 로직
+├── data/        mock 데이터와 repository
+├── stores/      Zustand 스토어 (LocalStorage)
+└── types/       도메인 타입
+```
+
+데이터 흐름은 `features → services → data/repositories → data/mock` 한 방향입니다.
+
+## 데이터 원칙
+
+- 확인되지 않은 찬양 정보는 추측하지 않고 `null`로 둡니다.
+- 저작권이 있는 가사는 저장하지 않습니다.
+- 찬양과 말씀의 연결에는 이유와 출처(`editor` / `ai`)를 기록합니다. 사람이 검토한 연결만 `editor`로 표시합니다.
+
+## TypeScript 버전
+
+`typescript-eslint`가 TypeScript 6.1 미만까지만 지원해 6.0.x로 고정했습니다. 지원 범위가 넓어지면 7.x로 올립니다.

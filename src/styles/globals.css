@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+
+/*
+ * 디자인 토큰
+ * 변수 이름은 shadcn/ui 규칙을 따른다. sage와 gold만 HymnLink 전용이다.
+ * - sage: 주제·말씀 연결을 나타내는 보조 색
+ * - gold: 즐겨찾기 등 작은 강조에만 사용 (본문 텍스트에는 대비가 부족하다)
+ */
+:root {
+  --radius: 0.625rem;
+
+  --background: #faf7f1;
+  --foreground: #2a2c2b;
+
+  --card: #ffffff;
+  --card-foreground: #2a2c2b;
+  --popover: #ffffff;
+  --popover-foreground: #2a2c2b;
+
+  --primary: #1f3a44;
+  --primary-foreground: #faf7f1;
+  --secondary: #efeae0;
+  --secondary-foreground: #2a2c2b;
+  --muted: #f3eee5;
+  --muted-foreground: #63655f;
+  --accent: #e7ece4;
+  --accent-foreground: #1f3a44;
+  --destructive: #a63d32;
+
+  --border: #e3dccf;
+  --input: #d3cab9;
+  --ring: #4d7078;
+
+  --sage: #55705d;
+  --sage-soft: #e7ece4;
+  --gold: #b08d4c;
+  --gold-soft: #f4ead5;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sage: var(--sage);
+  --color-sage-soft: var(--sage-soft);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --font-sans:
+    'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+    'Malgun Gothic', sans-serif;
+  --font-serif: 'Noto Serif KR', 'AppleMyungjo', 'Batang', serif;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    /* 한글이 단어 중간에서 끊기지 않게 하고, 긴 영문/URL만 예외로 줄바꿈한다. */
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* 페이지 공통 좌우 여백과 최대 너비 */
+@utility page-container {
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+}
