@@ -52,7 +52,7 @@ function SongDetailContent({ detail: { song, similarSongs } }: SongDetailContent
           <ul className="mt-8 grid gap-5 lg:grid-cols-2">
             {song.bibleReferences.map((reference) => (
               <li key={reference.id} className="rounded-xl border bg-card p-5 sm:p-6">
-                <LinkedReferenceItem reference={reference} isTextOpen />
+                <LinkedReferenceItem reference={reference} />
               </li>
             ))}
           </ul>
