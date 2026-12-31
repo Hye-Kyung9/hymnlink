@@ -3,7 +3,9 @@ import { Link, useLocation } from 'react-router'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { VideoThumbnail } from '@/components/youtube/VideoThumbnail'
+import { AddToSetlistButton } from '@/features/setlists/AddToSetlistButton'
 import { useSongs } from '@/hooks/useSongs'
+import { toVideoItem } from '@/stores/setlistsStore'
 import type { YoutubeVideo } from '@/types/youtube.types'
 import { formatDate } from '@/utils/date'
 import { toLatestVideoPath } from '@/utils/paths'
@@ -36,26 +38,31 @@ export function VideoCard({ video, isLinked = false }: VideoCardProps) {
   const { pathname, search } = useLocation()
 
   return (
-    <Link
-      to={toLatestVideoPath(video.id)}
-      // 상세 화면의 돌아가기 링크가 보던 목록을 그대로 열도록 주소를 넘긴다.
-      state={{ from: `${pathname}${search}` }}
-      className="group block rounded-lg"
-    >
-      <VideoThumbnail video={video} className="transition-opacity group-hover:opacity-90" />
-      <h3 className="mt-3 line-clamp-2 leading-snug font-semibold underline-offset-4 group-hover:underline">
-        {video.title}
-      </h3>
-      <p className="mt-1.5 text-sm text-muted-foreground">
-        {video.channelTitle} ·{' '}
-        <time dateTime={video.publishedAt}>{formatDate(video.publishedAt)}</time>
-      </p>
-      {isLinked && (
-        <Badge variant="sage" className="mt-2.5">
-          말씀 연결
-        </Badge>
-      )}
-    </Link>
+    <>
+      <Link
+        to={toLatestVideoPath(video.id)}
+        // 상세 화면의 돌아가기 링크가 보던 목록을 그대로 열도록 주소를 넘긴다.
+        state={{ from: `${pathname}${search}` }}
+        className="group block rounded-lg"
+      >
+        <VideoThumbnail video={video} className="transition-opacity group-hover:opacity-90" />
+        <h3 className="mt-3 line-clamp-2 leading-snug font-semibold underline-offset-4 group-hover:underline">
+          {video.title}
+        </h3>
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          {video.channelTitle} ·{' '}
+          <time dateTime={video.publishedAt}>{formatDate(video.publishedAt)}</time>
+        </p>
+        {isLinked && (
+          <Badge variant="sage" className="mt-2.5">
+            말씀 연결
+          </Badge>
+        )}
+      </Link>
+      <div className="mt-1.5">
+        <AddToSetlistButton title={video.title} item={toVideoItem(video)} isCompact />
+      </div>
+    </>
   )
 }
 

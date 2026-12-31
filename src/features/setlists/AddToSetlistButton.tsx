@@ -15,39 +15,51 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import { isSameItem } from '@/features/setlists/getItemTitle'
 import {
   MAX_FIELD_LENGTH,
   setlistTitleSchema,
   type SetlistTitleValues,
 } from '@/features/setlists/setlistFormSchema'
 import { createSetlistDraft, createSetlistSong, useSetlistsStore } from '@/stores/setlistsStore'
-import type { SongRecord } from '@/types/song.types'
+import type { SetlistItem } from '@/types/setlist.types'
 import { formatDateKey } from '@/utils/date'
 import { toSetlistPath } from '@/utils/paths'
 
 interface AddToSetlistProps {
-  song: Pick<SongRecord, 'id' | 'title'>
+  title: string
+  item: SetlistItem
 }
 
-export function AddToSetlistButton({ song }: AddToSetlistProps) {
+interface AddToSetlistButtonProps extends AddToSetlistProps {
+  /** 목록의 카드처럼 좁은 곳에 넣을 때 작게 보여 준다. */
+  isCompact?: boolean
+}
+
+export function AddToSetlistButton({ isCompact = false, ...props }: AddToSetlistButtonProps) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button>
+        <Button
+          variant={isCompact ? 'ghost' : 'default'}
+          size={isCompact ? 'sm' : 'default'}
+          className={isCompact ? '-ml-2.5 text-primary' : undefined}
+        >
           <ListPlus aria-hidden="true" />
           콘티에 추가
+          {isCompact && <span className="sr-only">: {props.title}</span>}
         </Button>
       </DialogTrigger>
       <DialogContent>
-        <AddToSetlistContent song={song} />
+        <AddToSetlistContent {...props} />
       </DialogContent>
     </Dialog>
   )
 }
 
-function AddToSetlistContent({ song }: AddToSetlistProps) {
+function AddToSetlistContent({ title: itemTitle, item }: AddToSetlistProps) {
   const setlists = useSetlistsStore((state) => state.setlists)
-  const addSong = useSetlistsStore((state) => state.addSong)
+  const addItem = useSetlistsStore((state) => state.addItem)
   const saveSetlist = useSetlistsStore((state) => state.saveSetlist)
   const [addedTo, setAddedTo] = useState<{ id: string; title: string } | null>(null)
   const [hasSaveError, setHasSaveError] = useState(false)
@@ -72,7 +84,7 @@ function AddToSetlistContent({ song }: AddToSetlistProps) {
   }
 
   const handleCreate = ({ title }: SetlistTitleValues) => {
-    const draft = { ...createSetlistDraft(), title, songs: [createSetlistSong(song.id)] }
+    const draft = { ...createSetlistDraft(), title, songs: [createSetlistSong(item)] }
     save(draft, () => saveSetlist(draft))
   }
 
@@ -83,7 +95,8 @@ function AddToSetlistContent({ song }: AddToSetlistProps) {
           <CircleCheck className="size-8 text-sage" strokeWidth={1.5} aria-hidden="true" />
           <DialogTitle>콘티에 담았습니다</DialogTitle>
           <DialogDescription role="status" className="leading-relaxed">
-            ‘{addedTo.title}’ 콘티의 마지막 순서에 ‘{song.title}’ 찬양을 넣었습니다.
+            ‘{addedTo.title}’ 콘티의 마지막 순서에 ‘{itemTitle}’
+            {item.video ? ' 영상과 링크를' : ' 찬양을'} 넣었습니다.
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-wrap gap-2">
@@ -102,24 +115,26 @@ function AddToSetlistContent({ song }: AddToSetlistProps) {
     <>
       <DialogHeader>
         <DialogTitle>콘티에 추가</DialogTitle>
-        <DialogDescription>‘{song.title}’ 찬양을 담을 콘티를 고르세요.</DialogDescription>
+        <DialogDescription>
+          ‘{itemTitle}’{item.video ? ' 영상을' : ' 찬양을'} 담을 콘티를 고르세요.
+        </DialogDescription>
       </DialogHeader>
       {recentSetlists.length > 0 && (
         <ul className="-mx-1 max-h-64 space-y-2 overflow-y-auto p-1">
           {recentSetlists.map((setlist) => {
-            const isIncluded = setlist.songs.some(({ songId }) => songId === song.id)
+            const isIncluded = setlist.songs.some((added) => isSameItem(added, item))
             return (
               <li key={setlist.id}>
                 <button
                   type="button"
-                  onClick={() => save(setlist, () => addSong(setlist.id, song.id))}
+                  onClick={() => save(setlist, () => addItem(setlist.id, item))}
                   className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-colors hover:border-input hover:bg-muted active:bg-secondary"
                 >
                   <span className="min-w-0">
                     <span className="block truncate font-semibold">{setlist.title}</span>
                     <span className="mt-0.5 block text-muted-foreground">
                       {setlist.date ? formatDateKey(setlist.date) : '날짜 미정'} ·{' '}
-                      {setlist.songs.length}곡{isIncluded && ' · 이미 담은 찬양'}
+                      {setlist.songs.length}곡{isIncluded && ' · 이미 담음'}
                     </span>
                   </span>
                   <Plus className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />

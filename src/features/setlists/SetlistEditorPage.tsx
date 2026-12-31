@@ -7,11 +7,13 @@ import { PageHeader } from '@/components/common/PageHeader'
 import { Button } from '@/components/ui/button'
 import { ROUTES } from '@/constants/routes'
 import { SetlistEditor } from '@/features/setlists/SetlistEditor'
+import { useRefreshSetlistVideos } from '@/features/setlists/useRefreshSetlistVideos'
 import { createSetlistDraft, useSetlistsStore } from '@/stores/setlistsStore'
 import { NEW_SETLIST_ID } from '@/utils/paths'
 
 export function SetlistEditorPage() {
   const { id } = useParams()
+  useRefreshSetlistVideos()
   // 새 콘티는 처음 저장할 때 주소가 바뀐다. 같은 id를 미리 정해 두어 편집 중인 화면이 유지되게 한다.
   const [draft] = useState(createSetlistDraft)
   const setlistId = id === NEW_SETLIST_ID ? draft.id : id

@@ -51,6 +51,11 @@ export async function searchYoutube(request: YoutubeSearchRequest): Promise<Yout
   return youtubeRepository.searchVideos(request)
 }
 
+/** 삭제되거나 비공개로 바뀐 영상은 빠진다. */
+export async function getVideosByIds(videoIds: string[]): Promise<YoutubeVideo[]> {
+  return youtubeRepository.findVideos(videoIds)
+}
+
 export interface VideoDetail {
   video: YoutubeVideo
   /** 이 영상이 공식 영상으로 등록된 찬양 */

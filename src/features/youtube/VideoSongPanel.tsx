@@ -5,7 +5,6 @@ import { FavoriteButton } from '@/components/song/FavoriteButton'
 import { SongGrid } from '@/components/song/SongGrid'
 import { Button } from '@/components/ui/button'
 import { ROUTES } from '@/constants/routes'
-import { AddToSetlistButton } from '@/features/setlists/AddToSetlistButton'
 import { VideoVerseLinks } from '@/features/youtube/VideoVerseLinks'
 import type { VideoVerseLink } from '@/services/youtube/videoVerseMatcher'
 import type { Song } from '@/types/song.types'
@@ -27,7 +26,6 @@ export function LinkedSongPanel({ song }: { song: Song }) {
         <ThemeBadges themes={song.themes} />
       </div>
       <div className="mt-6 flex flex-wrap gap-2">
-        <AddToSetlistButton song={song} />
         <FavoriteButton song={song} hasLabel />
       </div>
     </section>

@@ -2,20 +2,26 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { cn } from 'cn'
 import { GripVertical, X } from 'lucide-react'
+import { Link, useLocation } from 'react-router'
 
 import { SongSummary } from '@/components/song/SongSummary'
 import { Button } from '@/components/ui/button'
+import type { SetlistSong } from '@/types/setlist.types'
 import type { Song } from '@/types/song.types'
+import { toLatestVideoPath } from '@/utils/paths'
+import { toYoutubeWatchUrl } from '@/utils/youtubeUrl'
 
 interface SetlistSongRowProps {
-  id: string
+  item: SetlistSong
+  title: string
   order: number
-  /** 데이터에서 빠진 찬양이면 undefined */
+  /** 등록된 찬양이 아니거나 데이터에서 빠졌으면 undefined */
   song: Song | undefined
   onRemove: () => void
 }
 
-export function SetlistSongRow({ id, order, song, onRemove }: SetlistSongRowProps) {
+export function SetlistSongRow({ item, title, order, song, onRemove }: SetlistSongRowProps) {
+  const { pathname } = useLocation()
   const {
     attributes,
     listeners,
@@ -24,8 +30,9 @@ export function SetlistSongRow({ id, order, song, onRemove }: SetlistSongRowProp
     transform,
     transition,
     isDragging,
-  } = useSortable({ id, attributes: { roleDescription: '순서를 바꿀 수 있는 항목' } })
-  const title = song?.title ?? '찾을 수 없는 찬양'
+  } = useSortable({ id: item.id, attributes: { roleDescription: '순서를 바꿀 수 있는 항목' } })
+  const { video } = item
+  const youtubeUrl = video ? toYoutubeWatchUrl(video.videoId) : song?.youtubeUrl
 
   return (
     <li
@@ -49,11 +56,42 @@ export function SetlistSongRow({ id, order, song, onRemove }: SetlistSongRowProp
         <GripVertical aria-hidden="true" />
       </Button>
       <span className="w-5 shrink-0 text-center font-semibold text-sage tabular-nums">{order}</span>
-      {song ? (
-        <SongSummary song={song} isLinked />
-      ) : (
-        <p className="flex-1 text-muted-foreground">{title}</p>
-      )}
+      <div className="min-w-0 flex-1">
+        {song ? (
+          <SongSummary song={song} isLinked />
+        ) : video ? (
+          <>
+            <p className="line-clamp-2 leading-snug font-semibold">
+              <Link
+                to={toLatestVideoPath(video.videoId)}
+                state={{ from: pathname }}
+                className="rounded-sm underline-offset-4 hover:underline"
+              >
+                {title}
+              </Link>
+            </p>
+            {video.channelTitle && (
+              <p className="mt-0.5 truncate text-sm text-muted-foreground">{video.channelTitle}</p>
+            )}
+          </>
+        ) : (
+          <p className="text-muted-foreground">{title}</p>
+        )}
+        {youtubeUrl && (
+          <a
+            href={youtubeUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-1 inline-flex max-w-full items-center gap-1.5 rounded-sm py-0.5 text-sm text-primary underline-offset-4 hover:underline"
+          >
+            <img src="/youtube-icon.svg" alt="" className="h-3.5 w-auto shrink-0" />
+            <span className="truncate">
+              {song && video?.title ? video.title : 'YouTube에서 보기'}
+            </span>
+            <span className="sr-only">: {title} (새 창)</span>
+          </a>
+        )}
+      </div>
       <Button
         type="button"
         variant="ghost"

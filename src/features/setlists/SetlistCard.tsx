@@ -2,6 +2,7 @@ import { BookOpen, CalendarDays, Trash2 } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { Button } from '@/components/ui/button'
+import { getItemTitle } from '@/features/setlists/getItemTitle'
 import { useSongs } from '@/hooks/useSongs'
 import type { Setlist } from '@/types/setlist.types'
 import { formatDateKey } from '@/utils/date'
@@ -62,16 +63,12 @@ export function SetlistCard({ setlist, onDelete }: SetlistCardProps) {
         ) : (
           <>
             <ol className="space-y-1.5">
-              {setlist.songs.slice(0, MAX_VISIBLE_SONGS).map(({ id, songId }, index) => (
-                <li key={id} className="flex gap-2">
+              {setlist.songs.slice(0, MAX_VISIBLE_SONGS).map((item, index) => (
+                <li key={item.id} className="flex gap-2">
                   <span className="w-4 shrink-0 text-muted-foreground tabular-nums">
                     {index + 1}
                   </span>
-                  <span className="truncate">
-                    {songs
-                      ? (songs.find((song) => song.id === songId)?.title ?? '찾을 수 없는 찬양')
-                      : '…'}
-                  </span>
+                  <span className="truncate">{songs ? getItemTitle(item, songs) : '…'}</span>
                 </li>
               ))}
             </ol>

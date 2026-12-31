@@ -2,7 +2,6 @@ import { youtubeRepository } from '@/data/repositories/youtubeRepository'
 import type { RecordingVideo, RecordingVideoType } from '@/types/recording.types'
 import type { YoutubeVideo } from '@/types/youtube.types'
 
-const MAX_IDS_PER_REQUEST = 50
 /** 부른 영상을 먼저, 악기 연주 영상은 뒤에 둔다. */
 const VIDEO_TYPE_ORDER: RecordingVideoType[] = ['performance', 'lyric', 'instrument']
 
@@ -16,11 +15,7 @@ export interface VersionVideo extends RecordingVideo {
  */
 export async function loadVersionVideos(videos: RecordingVideo[]): Promise<VersionVideo[]> {
   const ids = [...new Set(videos.map(({ videoId }) => videoId))]
-  const chunks = Array.from({ length: Math.ceil(ids.length / MAX_IDS_PER_REQUEST) }, (_, index) =>
-    ids.slice(index * MAX_IDS_PER_REQUEST, (index + 1) * MAX_IDS_PER_REQUEST),
-  )
-  const pages = await Promise.all(chunks.map((chunk) => youtubeRepository.findVideos(chunk)))
-  const infos = new Map(pages.flat().map((info) => [info.id, info]))
+  const infos = new Map((await youtubeRepository.findVideos(ids)).map((info) => [info.id, info]))
 
   return videos
     .flatMap((video) => {

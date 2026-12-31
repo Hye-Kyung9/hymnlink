@@ -6,6 +6,7 @@ import { FavoriteButton } from '@/components/song/FavoriteButton'
 import { SongCover } from '@/components/song/SongCover'
 import { Button } from '@/components/ui/button'
 import { AddToSetlistButton } from '@/features/setlists/AddToSetlistButton'
+import { toSongItem } from '@/stores/setlistsStore'
 import type { Song } from '@/types/song.types'
 import { getListenLinks, isHymn } from '@/utils/listenLinks'
 import { toArtistPath } from '@/utils/paths'
@@ -56,7 +57,7 @@ export function SongOverview({ song }: SongOverviewProps) {
           <ThemeBadges themes={song.themes} />
         </div>
         <div className="mt-8 flex flex-wrap gap-2">
-          <AddToSetlistButton song={song} />
+          <AddToSetlistButton title={song.title} item={toSongItem(song.id)} />
           <FavoriteButton song={song} hasLabel />
           {getListenLinks(song).map(({ label, url }) => (
             <Button key={label} asChild variant="ghost">

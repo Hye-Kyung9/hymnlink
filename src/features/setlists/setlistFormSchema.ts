@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { setlistSongSchema } from '@/stores/setlistSongSchema'
 import type { SetlistDraft } from '@/types/setlist.types'
 
 export const MAX_FIELD_LENGTH = 60
@@ -15,7 +16,7 @@ export const setlistFormSchema = setlistTitleSchema.extend({
   date: z.union([z.literal(''), z.iso.date('날짜를 다시 확인해 주세요.')]),
   theme: optionalText,
   bibleReference: optionalText,
-  songs: z.array(z.object({ id: z.string(), songId: z.string() })),
+  songs: z.array(setlistSongSchema),
 })
 
 export type SetlistTitleValues = z.infer<typeof setlistTitleSchema>

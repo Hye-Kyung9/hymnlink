@@ -43,9 +43,15 @@ async function searchVideos(request: YoutubeSearchRequest): Promise<YoutubeVideo
   return page
 }
 
+const MAX_IDS_PER_REQUEST = 50
+
 /** 전체 설명에는 가사가 적혀 있을 수 있어 브라우저 저장소에 담지 않는다. */
 async function findVideos(videoIds: string[]) {
-  return getSource().fetchVideos(videoIds)
+  const chunks = Array.from(
+    { length: Math.ceil(videoIds.length / MAX_IDS_PER_REQUEST) },
+    (_, index) => videoIds.slice(index * MAX_IDS_PER_REQUEST, (index + 1) * MAX_IDS_PER_REQUEST),
+  )
+  return (await Promise.all(chunks.map((ids) => getSource().fetchVideos(ids)))).flat()
 }
 
 export const youtubeRepository = {

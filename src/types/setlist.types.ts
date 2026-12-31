@@ -1,7 +1,22 @@
-/** 콘티 안의 한 순서. 같은 찬양을 두 번 넣을 수 있어 songId와 별도의 id를 가진다. */
-export interface SetlistSong {
+/** 콘티에 담은 YouTube 영상. 링크는 videoId로 만든다. */
+export interface SetlistVideo {
+  videoId: string
+  /** 30일 안에 다시 확인하지 못했거나 볼 수 없게 된 영상이면 null */
+  title: string | null
+  channelTitle: string | null
+  /** YouTube에서 제목을 마지막으로 확인한 시각 */
+  checkedAt: string
+}
+
+/** 담을 내용. 등록된 찬양, YouTube 영상, 또는 특정 영상으로 부를 등록된 찬양이다. */
+export interface SetlistItem {
+  songId: string | null
+  video: SetlistVideo | null
+}
+
+/** 콘티 안의 한 순서. 같은 찬양을 두 번 넣을 수 있어 별도의 id를 가진다. */
+export interface SetlistSong extends SetlistItem {
   id: string
-  songId: string
 }
 
 export interface Setlist {

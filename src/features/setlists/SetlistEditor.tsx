@@ -170,8 +170,8 @@ export function SetlistEditor({ setlist, savedAt }: SetlistEditorProps) {
       <SongPickerDialog
         isOpen={isPickerOpen}
         onOpenChange={setIsPickerOpen}
-        addedSongIds={fields.map(({ songId }) => songId)}
-        onAdd={(songId) => append(createSetlistSong(songId), { shouldFocus: false })}
+        addedItems={fields}
+        onAdd={(item) => append(createSetlistSong(item), { shouldFocus: false })}
       />
       <ConfirmDialog
         isOpen={blocker.state === 'blocked'}

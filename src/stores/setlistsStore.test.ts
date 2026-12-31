@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const STORAGE_KEY = 'hymnlink:setlists'
 
@@ -26,8 +26,11 @@ describe('setlistsStore', () => {
   })
 
   it('저장한 콘티를 다시 열어도 찬양 순서까지 그대로 불러온다', async () => {
-    const { createSetlistDraft, createSetlistSong, useSetlistsStore } = await openStore()
-    const songs = ['way-maker', 'amazing-grace', 'way-maker'].map(createSetlistSong)
+    const { createSetlistDraft, createSetlistSong, toSongItem, useSetlistsStore } =
+      await openStore()
+    const songs = ['way-maker', 'amazing-grace', 'way-maker'].map((id) =>
+      createSetlistSong(toSongItem(id)),
+    )
     const draft = { ...createSetlistDraft(), title: '주일 예배', date: '2027-01-03', songs }
     useSetlistsStore.getState().saveSetlist(draft)
 
@@ -55,18 +58,19 @@ describe('setlistsStore', () => {
   })
 
   it('고른 콘티에만 찬양을 마지막 순서로 더하고, 삭제도 그 콘티만 한다', async () => {
-    const { createSetlistDraft, createSetlistSong, useSetlistsStore } = await openStore()
+    const { createSetlistDraft, createSetlistSong, toSongItem, useSetlistsStore } =
+      await openStore()
     const first = {
       ...createSetlistDraft(),
       title: '첫째',
-      songs: [createSetlistSong('way-maker')],
+      songs: [createSetlistSong(toSongItem('way-maker'))],
     }
     const second = { ...createSetlistDraft(), title: '둘째' }
-    const { saveSetlist, addSong, deleteSetlist } = useSetlistsStore.getState()
+    const { saveSetlist, addItem, deleteSetlist } = useSetlistsStore.getState()
     saveSetlist(first)
     saveSetlist(second)
 
-    addSong(first.id, 'amazing-grace')
+    addItem(first.id, toSongItem('amazing-grace'))
     const songIds = useSetlistsStore
       .getState()
       .setlists.map(({ songs }) => songs.map(({ songId }) => songId))
@@ -95,5 +99,72 @@ describe('setlistsStore', () => {
       throw new Error('QuotaExceededError')
     }
     expect(() => useSetlistsStore.getState().saveSetlist(createSetlistDraft())).toThrow()
+  })
+
+  describe('YouTube 영상', () => {
+    const VIDEO = { id: 'kcKkK5GPIqo', title: '찬양 영상', channelTitle: '팀' }
+
+    async function saveWithVideo() {
+      const store = await openStore()
+      const songs = [store.createSetlistSong(store.toVideoItem(VIDEO))]
+      store.useSetlistsStore
+        .getState()
+        .saveSetlist({ ...store.createSetlistDraft(), title: '주일', songs })
+    }
+    const readVideo = async () =>
+      (await openStore()).useSetlistsStore.getState().setlists[0]?.songs[0]?.video
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it('제목과 영상 id를 저장하고 다시 불러온다', async () => {
+      await saveWithVideo()
+      expect(await readVideo()).toMatchObject({
+        videoId: VIDEO.id,
+        title: '찬양 영상',
+        channelTitle: '팀',
+      })
+    })
+
+    it('30일 동안 확인하지 못한 제목은 지우고 링크는 남긴다', async () => {
+      vi.useFakeTimers({ now: new Date('2027-01-01T00:00:00Z') })
+      await saveWithVideo()
+      vi.setSystemTime(new Date('2027-02-01T00:00:00Z'))
+      expect(await readVideo()).toMatchObject({ videoId: VIDEO.id, title: null })
+    })
+
+    it('다시 확인하면 새 제목으로 바꾸고, 사라진 영상은 제목을 지운다', async () => {
+      await saveWithVideo()
+      const { useSetlistsStore } = await openStore()
+      const { refreshVideos } = useSetlistsStore.getState()
+      const readTitle = () => useSetlistsStore.getState().setlists[0]?.songs[0]?.video?.title
+
+      refreshVideos([VIDEO.id], [{ ...VIDEO, title: '바뀐 제목' }])
+      expect(readTitle()).toBe('바뀐 제목')
+      refreshVideos([VIDEO.id], [])
+      expect(readTitle()).toBeNull()
+    })
+
+    it('영상을 담을 수 없던 때에 저장한 콘티도 그대로 연다', async () => {
+      const saved = {
+        id: 'old',
+        title: '예전 콘티',
+        date: null,
+        theme: '',
+        bibleReference: '',
+        songs: [{ id: '1', songId: 'way-maker' }],
+        createdAt: '2026-12-01',
+        updatedAt: '2026-12-01',
+      }
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ state: { setlists: [saved] }, version: 1 }),
+      )
+      const { useSetlistsStore } = await openStore()
+      expect(useSetlistsStore.getState().setlists[0]?.songs).toEqual([
+        { id: '1', songId: 'way-maker', video: null },
+      ])
+    })
   })
 })

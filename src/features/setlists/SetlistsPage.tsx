@@ -7,11 +7,13 @@ import { EmptyState } from '@/components/common/EmptyState'
 import { PageHeader } from '@/components/common/PageHeader'
 import { Button } from '@/components/ui/button'
 import { SetlistCard } from '@/features/setlists/SetlistCard'
+import { useRefreshSetlistVideos } from '@/features/setlists/useRefreshSetlistVideos'
 import { useSetlistsStore } from '@/stores/setlistsStore'
 import type { Setlist } from '@/types/setlist.types'
 import { NEW_SETLIST_ID, toSetlistPath } from '@/utils/paths'
 
 export function SetlistsPage() {
+  useRefreshSetlistVideos()
   const setlists = useSetlistsStore((state) => state.setlists)
   const deleteSetlist = useSetlistsStore((state) => state.deleteSetlist)
   // 확인 창이 닫히는 동안에도 제목이 남아 있도록 열림 여부와 대상을 따로 둔다.
@@ -39,7 +41,7 @@ export function SetlistsPage() {
           <EmptyState
             icon={ListMusic}
             title="아직 저장한 콘티가 없습니다"
-            description="새 콘티를 만들거나, 찬양 상세 페이지에서 마음에 드는 찬양을 바로 담아 보세요."
+            description="새 콘티를 만들거나, 찬양이나 YouTube 영상 화면에서 마음에 드는 곡을 바로 담아 보세요."
             action={newSetlistLink}
           />
         ) : (

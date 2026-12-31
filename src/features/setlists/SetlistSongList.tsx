@@ -18,6 +18,7 @@ import {
 
 import { ErrorState } from '@/components/common/ErrorState'
 import { Skeleton } from '@/components/ui/skeleton'
+import { getItemTitle } from '@/features/setlists/getItemTitle'
 import { SetlistSongRow } from '@/features/setlists/SetlistSongRow'
 import { useSongs } from '@/hooks/useSongs'
 import type { SetlistSong } from '@/types/setlist.types'
@@ -61,9 +62,11 @@ export function SetlistSongList({ items, onMove, onRemove }: SetlistSongListProp
   }
 
   const findIndex = (id: UniqueIdentifier) => items.findIndex((item) => item.id === id)
-  const findSong = (songId: string) => songs.find((song) => song.id === songId)
-  const getTitle = (id: UniqueIdentifier) =>
-    findSong(items[findIndex(id)]?.songId ?? '')?.title ?? '찬양'
+  const findSong = (songId: string | null) => songs.find((song) => song.id === songId)
+  const getTitle = (id: UniqueIdentifier) => {
+    const item = items[findIndex(id)]
+    return item ? getItemTitle(item, songs) : '찬양'
+  }
 
   const announcements: Announcements = {
     onDragStart: ({ active }) => `${getTitle(active.id)}, ${findIndex(active.id) + 1}번째. 잡음`,
@@ -87,12 +90,13 @@ export function SetlistSongList({ items, onMove, onRemove }: SetlistSongListProp
     >
       <SortableContext items={items} strategy={verticalListSortingStrategy}>
         <ol className="space-y-2">
-          {items.map(({ id, songId }, index) => (
+          {items.map((item, index) => (
             <SetlistSongRow
-              key={id}
-              id={id}
+              key={item.id}
+              item={item}
+              title={getItemTitle(item, songs)}
               order={index + 1}
-              song={findSong(songId)}
+              song={findSong(item.songId)}
               onRemove={() => onRemove(index)}
             />
           ))}

@@ -3,11 +3,11 @@ import { PageHeader } from '@/components/common/PageHeader'
 const SECTIONS = [
   {
     title: 'HymnLink가 저장하는 정보',
-    body: 'HymnLink는 회원 가입이 없고 이름이나 연락처를 받지 않습니다. 즐겨찾기와 콘티는 이용 중인 브라우저에만 저장되며 HymnLink 서버로 보내지 않습니다. 브라우저의 사이트 데이터를 지우면 함께 삭제됩니다.',
+    body: 'HymnLink는 회원 가입이 없고 이름이나 연락처를 받지 않습니다. 즐겨찾기와 콘티(담은 YouTube 영상의 제목과 링크 포함)는 이용 중인 브라우저에만 저장되며 HymnLink 서버로 보내지 않습니다. 브라우저의 사이트 데이터를 지우면 함께 삭제됩니다.',
   },
   {
     title: 'YouTube 이용',
-    body: 'HymnLink는 찬양 영상을 찾아 보여 주기 위해 YouTube API 서비스를 사용합니다. 워십팀 최신 영상, 찬양 상세, 아티스트 화면을 열거나, YouTube에서 찾기를 누르거나, 영상을 재생하면 브라우저가 YouTube에 직접 연결하므로 IP 주소, 브라우저 정보, 입력한 YouTube 검색어가 Google에 전달되고 Google이 쿠키나 비슷한 기술을 사용할 수 있습니다. YouTube 검색 결과는 같은 검색을 되풀이하지 않도록 탭을 닫을 때까지만 브라우저에 보관합니다.',
+    body: 'HymnLink는 찬양 영상을 찾아 보여 주기 위해 YouTube API 서비스를 사용합니다. 워십팀 최신 영상, 찬양 상세, 아티스트 화면을 열거나, 담은 지 오래된 영상이 있는 콘티를 열거나, YouTube에서 찾기를 누르거나, 영상을 재생하면 브라우저가 YouTube에 직접 연결하므로 IP 주소, 브라우저 정보, 입력한 YouTube 검색어가 Google에 전달되고 Google이 쿠키나 비슷한 기술을 사용할 수 있습니다. YouTube 검색 결과는 같은 검색을 되풀이하지 않도록 탭을 닫을 때까지만 브라우저에 보관합니다.',
   },
 ]
 

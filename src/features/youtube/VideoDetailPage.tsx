@@ -9,11 +9,13 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { YoutubeAttribution } from '@/components/youtube/YoutubeAttribution'
 import { YoutubePlayer } from '@/components/youtube/YoutubePlayer'
 import { ROUTES } from '@/constants/routes'
+import { AddToSetlistButton } from '@/features/setlists/AddToSetlistButton'
 import { SampleNotice } from '@/features/youtube/SampleNotice'
 import { useVideoDetail } from '@/features/youtube/useYoutubeVideos'
 import { LinkedSongPanel, UnlinkedVideoPanel } from '@/features/youtube/VideoSongPanel'
 import { YoutubeErrorState } from '@/features/youtube/YoutubeErrorState'
 import type { VideoDetail } from '@/services/youtube/latestVideoService'
+import { toVideoItem } from '@/stores/setlistsStore'
 import type { YoutubeVideo } from '@/types/youtube.types'
 import { formatDate } from '@/utils/date'
 import { toYoutubeWatchUrl } from '@/utils/youtubeUrl'
@@ -77,7 +79,11 @@ function VideoDetailContent({ detail }: { detail: VideoDetail }) {
             <p className="mt-2 text-muted-foreground">
               {video.channelTitle} · {formatDate(video.publishedAt)} 업로드
             </p>
-            <div className="mt-2">
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <AddToSetlistButton
+                title={linkedSong?.song.title ?? video.title}
+                item={toVideoItem(video, linkedSong?.song.id)}
+              />
               <YoutubeAttribution href={toYoutubeWatchUrl(video.id)} label="YouTube에서 보기" />
             </div>
           </div>
