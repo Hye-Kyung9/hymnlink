@@ -2,7 +2,7 @@ import type { Song, SongRecord } from '@/types/song.types'
 
 const HYMNAL_NAME = '새찬송가'
 
-/** 찬송가는 artist가 작사자, album이 새찬송가 장수다. */
+/** 찬송가는 원곡 아티스트가 작사자, album이 새찬송가 장수다. */
 export function isHymn({ album }: Pick<SongRecord, 'album'>) {
   return album?.startsWith(HYMNAL_NAME) ?? false
 }

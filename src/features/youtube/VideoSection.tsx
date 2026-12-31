@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { Button } from '@/components/ui/button'
+import { LoadMoreTrigger } from '@/components/common/LoadMoreTrigger'
 import { YoutubeAttribution } from '@/components/youtube/YoutubeAttribution'
 import { VideoGrid, VideoGridSkeleton } from '@/features/youtube/VideoGrid'
 import { YoutubeErrorState } from '@/features/youtube/YoutubeErrorState'
@@ -39,7 +39,7 @@ export function VideoSection({
   const hasMore = hasNextPage || (videos?.length ?? 0) > visibleCount
 
   return (
-    <section aria-labelledby="videos-title" aria-live="polite">
+    <section aria-labelledby="videos-title">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div>
           <h2 id="videos-title" className="text-xl font-semibold">
@@ -50,7 +50,7 @@ export function VideoSection({
         <YoutubeAttribution />
       </div>
       {videos && videos.length > 0 && <VideoGrid videos={videos.slice(0, visibleCount)} />}
-      {/* 더 보기에 실패해도 이미 받은 영상은 그대로 둔다. */}
+      {/* 이어받기에 실패해도 이미 받은 영상은 그대로 둔다. */}
       {error ? (
         <div className="mt-8 first:mt-0">
           <YoutubeErrorState error={error} />
@@ -60,11 +60,11 @@ export function VideoSection({
       ) : videos.length === 0 && !hasNextPage ? (
         emptyState
       ) : hasMore ? (
-        <div className="mt-10 text-center">
-          <Button variant="outline" size="lg" disabled={isFetchingMore} onClick={onShowMore}>
-            {isFetchingMore ? '불러오는 중' : '영상 더 보기'}
-          </Button>
-        </div>
+        <LoadMoreTrigger
+          shownCount={Math.min(videos.length, visibleCount)}
+          isLoading={isFetchingMore}
+          onLoadMore={onShowMore}
+        />
       ) : (
         endNote && <p className="mt-10 text-center text-sm text-muted-foreground">{endNote}</p>
       )}

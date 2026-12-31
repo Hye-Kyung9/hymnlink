@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { YoutubeAttribution } from '@/components/youtube/YoutubeAttribution'
 import { YoutubePlayer } from '@/components/youtube/YoutubePlayer'
 import { ROUTES } from '@/constants/routes'
+import { SongArtistsSection } from '@/features/recordings/SongArtistsSection'
 import { SongOverview } from '@/features/song-search/SongOverview'
 import { useSongDetail } from '@/features/song-search/useSongDetail'
 import type { SongDetail } from '@/services/song/songService'
@@ -59,7 +60,9 @@ function SongDetailContent({ detail }: SongDetailContentProps) {
           </div>
         </section>
       )}
-      <SongConnections detail={detail} />
+      <SongConnections detail={detail}>
+        <SongArtistsSection song={song} />
+      </SongConnections>
     </>
   )
 }

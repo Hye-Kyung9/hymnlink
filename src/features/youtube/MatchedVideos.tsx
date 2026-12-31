@@ -1,6 +1,7 @@
 import { Search } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 
+import { LoadMoreTrigger } from '@/components/common/LoadMoreTrigger'
 import { Button } from '@/components/ui/button'
 import { YoutubeAttribution } from '@/components/youtube/YoutubeAttribution'
 import { SampleNotice } from '@/features/youtube/SampleNotice'
@@ -75,7 +76,7 @@ function MatchedVideoList({
   ]
 
   return (
-    <div className="mt-6 space-y-8" aria-live="polite">
+    <div className="mt-6 space-y-8">
       <SampleNotice />
       {!data && !error && <VideoGridSkeleton count={SKELETON_COUNT} isCompact />}
       {matches.length > 0 && (
@@ -92,16 +93,19 @@ function MatchedVideoList({
           ))}
         </ul>
       )}
-      {data && matches.length === 0 && <p className="text-muted-foreground">{emptyMessage}</p>}
+      <p role="status" className="sr-only">
+        {data && `영상 ${matches.length}개를 찾았습니다.`}
+      </p>
+      {data && matches.length === 0 && !hasNextPage && (
+        <p className="text-muted-foreground">{emptyMessage}</p>
+      )}
       {error && <YoutubeErrorState error={error} />}
       {hasNextPage && !error && (
-        <Button
-          variant="outline"
-          disabled={isFetchingNextPage}
-          onClick={() => void fetchNextPage()}
-        >
-          {isFetchingNextPage ? '찾는 중' : '영상 더 찾기'}
-        </Button>
+        <LoadMoreTrigger
+          shownCount={matches.length}
+          isLoading={isFetchingNextPage}
+          onLoadMore={() => void fetchNextPage()}
+        />
       )}
     </div>
   )

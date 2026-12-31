@@ -125,6 +125,7 @@ export function YoutubeSearchVideos({
       hasNextPage={hasNextPage}
       isFetchingMore={isFetchingNextPage}
       onShowMore={handleShowMore}
+      endNote="찾는 영상이 없으면 검색어를 더 자세히 입력해 보세요."
       emptyState={
         <EmptyState
           icon={SearchX}

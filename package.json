@@ -14,7 +14,8 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "bible:import": "node scripts/bible/import.ts",
-    "bible:validate": "node scripts/bible/validate.ts"
+    "bible:validate": "node scripts/bible/validate.ts",
+    "youtube:collect": "node scripts/youtube/collect.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

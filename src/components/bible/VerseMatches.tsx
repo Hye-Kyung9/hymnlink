@@ -3,7 +3,7 @@ import { useId, useState } from 'react'
 import { Link } from 'react-router'
 
 import { ErrorState } from '@/components/common/ErrorState'
-import { Button } from '@/components/ui/button'
+import { LoadMoreTrigger } from '@/components/common/LoadMoreTrigger'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ROUTES } from '@/constants/routes'
 import { useVerseSearch } from '@/hooks/useVerseSearch'
@@ -50,7 +50,7 @@ export function VerseMatches({ query }: VerseMatchesProps) {
         {total === 0
           ? `개역한글 본문에서 ‘${query}’에 맞는 절을 찾지 못했습니다. 다른 표현으로 찾아보세요.`
           : total > verses.length
-            ? `‘${query}’ 검색 결과 중 ${verses.length}절을 먼저 보여 드립니다.`
+            ? `‘${query}’ 검색 결과입니다. 아래로 내리면 이어서 나옵니다.`
             : `‘${query}’ 검색 결과입니다.`}
       </p>
       <ul className="mt-4 divide-y border-y">
@@ -61,14 +61,11 @@ export function VerseMatches({ query }: VerseMatchesProps) {
         ))}
       </ul>
       {total > verses.length && (
-        <Button
-          variant="outline"
-          className="mt-6"
-          disabled={isPlaceholderData}
-          onClick={() => setLimit(limit + PAGE_SIZE)}
-        >
-          더 보기
-        </Button>
+        <LoadMoreTrigger
+          shownCount={verses.length}
+          isLoading={isPlaceholderData}
+          onLoadMore={() => setLimit(limit + PAGE_SIZE)}
+        />
       )}
     </section>
   )

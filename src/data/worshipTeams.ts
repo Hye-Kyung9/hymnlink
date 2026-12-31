@@ -8,6 +8,7 @@ export const WORSHIP_TEAMS: WorshipTeamRecord[] = [
   {
     id: 'welove',
     name: 'WELOVE',
+    englishName: null,
     channel: {
       id: 'UCP7ZxuXP4w6TODC_np5Q_IA',
       officialUrl: 'https://www.youtube.com/@WELOVECREATIVETEAM',
@@ -17,6 +18,7 @@ export const WORSHIP_TEAMS: WorshipTeamRecord[] = [
   {
     id: 'markers',
     name: '마커스워십',
+    englishName: 'Markers Worship',
     channel: {
       id: 'UCrnxDS-QclED-ej-MFxr8tA',
       officialUrl: 'https://www.youtube.com/@MarkersWorship',
@@ -26,6 +28,7 @@ export const WORSHIP_TEAMS: WorshipTeamRecord[] = [
   {
     id: 'anointing',
     name: '어노인팅',
+    englishName: 'Anointing',
     channel: {
       id: 'UCqZ6R9Js2HG-6ZNP71soeUg',
       officialUrl: 'https://www.youtube.com/@anointingworship',
@@ -35,6 +38,7 @@ export const WORSHIP_TEAMS: WorshipTeamRecord[] = [
   {
     id: 'jus',
     name: '제이어스',
+    englishName: 'J-US',
     channel: {
       id: 'UCvD9bnpjlzv2gVA_cQ1ESNg',
       officialUrl: 'https://www.youtube.com/@JUSministry',
@@ -44,6 +48,7 @@ export const WORSHIP_TEAMS: WorshipTeamRecord[] = [
   {
     id: 'ywam-korea',
     name: '예수전도단',
+    englishName: 'YWAM Korea',
     channel: {
       id: 'UCn5qdSP9lz6BIl4bPwM41qg',
       officialUrl: 'https://www.youtube.com/@ywamworshipkorea',
@@ -53,6 +58,7 @@ export const WORSHIP_TEAMS: WorshipTeamRecord[] = [
   {
     id: 'isaiah6tyone',
     name: '아이자야씩스티원',
+    englishName: 'Isaiah6tyOne',
     channel: {
       id: 'UCCJMY5J7tSmopE6kuRNs1Zw',
       officialUrl: 'https://www.youtube.com/@i6tyone',
@@ -62,6 +68,7 @@ export const WORSHIP_TEAMS: WorshipTeamRecord[] = [
   {
     id: 'elevation',
     name: 'Elevation Worship',
+    englishName: null,
     channel: {
       id: 'UCSf-NCzjwcnXErUBW_qeFvA',
       officialUrl: 'https://www.youtube.com/@elevationworship',
@@ -71,6 +78,7 @@ export const WORSHIP_TEAMS: WorshipTeamRecord[] = [
   {
     id: 'bethel',
     name: 'Bethel Music',
+    englishName: null,
     channel: {
       id: 'UCbertc-gMbkkHuSmg0qwnxw',
       officialUrl: 'https://www.youtube.com/@BethelMusic',
@@ -80,6 +88,7 @@ export const WORSHIP_TEAMS: WorshipTeamRecord[] = [
   {
     id: 'hillsong',
     name: 'Hillsong Worship',
+    englishName: null,
     channel: {
       id: 'UC4q12NoPNySbVqwpw4iO5Vg',
       officialUrl: 'https://www.youtube.com/@hillsongworship',

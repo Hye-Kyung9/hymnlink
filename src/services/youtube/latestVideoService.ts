@@ -1,5 +1,6 @@
 import { songRepository } from '@/data/repositories/songRepository'
 import { youtubeRepository } from '@/data/repositories/youtubeRepository'
+import { findVideoSongs } from '@/services/recording/recordingService'
 import { getSongDetail, type SongDetail } from '@/services/song/songService'
 import { findSameTitleSongs } from '@/services/youtube/videoMatcher'
 import { findVideoVerseLinks, type VideoVerseLink } from '@/services/youtube/videoVerseMatcher'
@@ -61,17 +62,30 @@ export interface VideoDetail {
 }
 
 export async function getVideoDetail(videoId: string): Promise<VideoDetail | null> {
-  const [[video], songs] = await Promise.all([
+  const [[video], songs, versions] = await Promise.all([
     youtubeRepository.findVideos([videoId]),
     songRepository.findAll(),
+    findVideoSongs(videoId),
   ])
   if (!video) return null
 
-  const linkedSong = songs.find(({ youtubeVideoId }) => youtubeVideoId === videoId)
+  const [version, ...otherVersions] = versions
+  // 자동으로 찾기만 한 연결은 확정하지 않고 아래의 후보로만 보여 준다.
+  const reviewedSongId =
+    version && otherVersions.length === 0 && version.verificationStatus !== 'pending'
+      ? version.songId
+      : null
+  const linkedSong = songs.find(
+    ({ id, youtubeVideoId }) => youtubeVideoId === videoId || id === reviewedSongId,
+  )
+  const candidates = new Set([
+    ...songs.filter(({ id }) => versions.some(({ songId }) => songId === id)),
+    ...findSameTitleSongs(video.title, songs),
+  ])
   return {
     video,
     linkedSong: linkedSong ? await getSongDetail(linkedSong.id) : null,
-    sameTitleSongs: linkedSong ? [] : findSameTitleSongs(video.title, songs),
+    sameTitleSongs: linkedSong ? [] : [...candidates],
     verseLinks: linkedSong ? [] : await findVideoVerseLinks(video),
   }
 }

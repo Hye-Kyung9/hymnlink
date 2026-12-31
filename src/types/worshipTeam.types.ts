@@ -9,6 +9,7 @@ export type ChannelEvidence = 'official_site' | 'youtube_verified'
 export interface WorshipTeamRecord {
   id: string
   name: string
+  englishName: string | null
   channel: {
     id: string
     officialUrl: string

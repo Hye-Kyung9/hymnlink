@@ -6,6 +6,7 @@ import { ErrorState } from '@/components/common/ErrorState'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ROUTES } from '@/constants/routes'
+import { useArtistSearch } from '@/features/recordings/useRecordings'
 import { SongSearchResultCard } from '@/features/song-search/SongSearchResultCard'
 import { useSongSearch } from '@/hooks/useSongSearch'
 
@@ -17,6 +18,7 @@ interface SongSearchResultsProps {
 
 export function SongSearchResults({ query }: SongSearchResultsProps) {
   const { data: results, isPending, isError, refetch } = useSongSearch(query)
+  const { data: artists = [] } = useArtistSearch(query)
 
   if (isError) return <ErrorState onRetry={() => void refetch()} />
   if (isPending) {
@@ -29,6 +31,8 @@ export function SongSearchResults({ query }: SongSearchResultsProps) {
     )
   }
   if (results.length === 0) {
+    // 아티스트를 찾았으면 위에 그 아티스트의 찬양이 있다.
+    if (artists.length > 0) return null
     return (
       <EmptyState
         icon={SearchX}

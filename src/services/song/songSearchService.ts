@@ -24,7 +24,7 @@ const HYMN_NUMBER_PATTERN = /^(?:새?찬송가?\s*(\d+)\s*장?|(\d+)\s*장)$/
 
 function toSearchFields(song: Song): Record<SongMatchField, string[]> {
   return {
-    title: [song.title],
+    title: [song.title, ...song.alternateTitles],
     artist: [song.artist],
     theme: song.themes.map((theme) => THEME_LABELS[theme]),
     keyword: song.keywords,
@@ -46,9 +46,9 @@ function findMatchedFields(song: Song, word: string): SongMatchField[] {
   )
 }
 
-/** '길을 만드시는 분 (Way Maker)'은 두 제목 중 하나만 같아도 정확히 일치한 것으로 본다. */
-function isExactTitle(title: string, phrase: string) {
-  return title.split(/[()]/).some((part) => normalizeText(part) === phrase)
+/** 영문 제목처럼 다른 제목이 같아도 정확히 일치한 것으로 본다. */
+function isExactTitle({ title, alternateTitles }: Song, phrase: string) {
+  return [title, ...alternateTitles].some((name) => normalizeText(name) === phrase)
 }
 
 function evaluateSong(song: Song, words: string[], phrase: string) {
@@ -64,7 +64,7 @@ function evaluateSong(song: Song, words: string[], phrase: string) {
     {
       song,
       matchedFields,
-      score: score + (isExactTitle(song.title, phrase) ? EXACT_TITLE_BONUS : 0),
+      score: score + (isExactTitle(song, phrase) ? EXACT_TITLE_BONUS : 0),
     },
   ]
 }

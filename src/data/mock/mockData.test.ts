@@ -6,6 +6,10 @@ import { DAILY_PASSAGE_IDS } from '@/data/mock/dailyPassages'
 import { PASSAGE_METADATA } from '@/data/mock/passageMetadata'
 import { SONG_BIBLE_LINKS } from '@/data/mock/songBibleLinks'
 import { SONGS } from '@/data/mock/songs'
+import { ARTISTS } from '@/data/artists'
+import collected from '@/data/recordings/collected.json'
+import { MATCH_RULES } from '@/data/recordings/matchRules'
+import { VIDEO_REVIEWS } from '@/data/recordings/reviews'
 import { WORSHIP_TEAMS } from '@/data/worshipTeams'
 
 const songIds = new Set(SONGS.map(({ id }) => id))
@@ -70,5 +74,44 @@ describe('YouTube 데이터', () => {
     expect(channels.filter(({ id }) => !/^UC[\w-]{22}$/.test(id))).toEqual([])
     expect(new Set(channels.map(({ id }) => id)).size).toBe(channels.length)
     expect(new Set(WORSHIP_TEAMS.map(({ id }) => id)).size).toBe(WORSHIP_TEAMS.length)
+  })
+})
+
+describe('아티스트와 버전 데이터', () => {
+  const artistIds = [...ARTISTS, ...WORSHIP_TEAMS].map(({ id }) => id)
+
+  it('아티스트 id가 겹치지 않고 모든 찬양의 원곡 아티스트가 등록되어 있다', () => {
+    expect(new Set(artistIds).size).toBe(artistIds.length)
+    expect(SONGS.filter(({ originalArtistId }) => !artistIds.includes(originalArtistId))).toEqual(
+      [],
+    )
+  })
+
+  it('모은 영상은 등록된 찬양과 채널이 확인된 아티스트를 가리키고 겹치지 않는다', () => {
+    const channelArtistIds = new Set(
+      WORSHIP_TEAMS.flatMap(({ id, channel }) => (channel ? id : [])),
+    )
+    const broken = collected.filter(
+      ({ songId, artistId, videoId }) =>
+        !songIds.has(songId) || !channelArtistIds.has(artistId) || !/^[\w-]{11}$/.test(videoId),
+    )
+    expect(broken).toEqual([])
+    const keys = collected.map(({ songId, videoId }) => `${songId}/${videoId}`)
+    expect(new Set(keys).size).toBe(keys.length)
+  })
+
+  it('YouTube 정책상 보관할 수 없는 정보를 적어 두지 않는다', () => {
+    const allowed = 'addedAt artistId isMedley songId versionType videoId videoType'.split(' ')
+    expect(
+      collected.filter((video) => Object.keys(video).toSorted().join() !== allowed.join()),
+    ).toEqual([])
+  })
+
+  it('구분 규칙과 확인 결과가 등록된 찬양을 가리킨다', () => {
+    const ids = [
+      ...Object.keys(MATCH_RULES),
+      ...Object.keys(VIDEO_REVIEWS).map((key) => key.split('/')[0]),
+    ]
+    expect(ids.filter((id) => !songIds.has(id ?? ''))).toEqual([])
   })
 })

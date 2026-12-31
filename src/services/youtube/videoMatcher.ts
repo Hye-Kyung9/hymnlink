@@ -25,5 +25,7 @@ export function filterVideos(videos: YoutubeVideo[], query: string): YoutubeVide
  */
 export function findSameTitleSongs(videoTitle: string, songs: Song[]): Song[] {
   const videoParts = new Set(toTitleParts(videoTitle))
-  return songs.filter(({ title }) => toTitleParts(title).some((part) => videoParts.has(part)))
+  return songs.filter(({ title, alternateTitles }) =>
+    [title, ...alternateTitles].some((name) => videoParts.has(normalizeText(name))),
+  )
 }

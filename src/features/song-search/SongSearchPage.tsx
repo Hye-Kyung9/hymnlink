@@ -1,11 +1,11 @@
-import { Video } from 'lucide-react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 
 import { PageHeader } from '@/components/common/PageHeader'
 import { SearchExamples } from '@/components/common/SearchExamples'
 import { SearchForm } from '@/components/common/SearchForm'
 import { ROUTES } from '@/constants/routes'
 import { FavoriteSongsSection } from '@/features/favorites/FavoriteSongsSection'
+import { ArtistSearchResults } from '@/features/recordings/ArtistSearchResults'
 import { SongSearchResults } from '@/features/song-search/SongSearchResults'
 import { MatchedVideos } from '@/features/youtube/MatchedVideos'
 import { SEARCH_PARAMS, toSearchPath } from '@/utils/paths'
@@ -48,17 +48,11 @@ export function SongSearchPage() {
             query={query}
             onSearch={(value) => void navigate(toSearchPath(ROUTES.SONG_SEARCH, value))}
           />
-          <Link
-            to={ROUTES.LATEST}
-            className="mt-2 flex w-fit items-center gap-1.5 rounded-sm py-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
-          >
-            <Video className="size-4" aria-hidden="true" />
-            워십팀 최신 영상 보기
-          </Link>
         </div>
         <div className="mt-8">
           {query ? (
             <div className="space-y-12">
+              <ArtistSearchResults query={query} />
               <SongSearchResults query={query} />
               <MatchedVideos
                 title="YouTube에서 찾은 찬양"

@@ -50,6 +50,12 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        path: ROUTES.ARTIST,
+        lazy: async () => ({
+          Component: (await import('@/features/recordings/ArtistPage')).ArtistPage,
+        }),
+      },
+      {
         path: ROUTES.CATEGORIES,
         lazy: async () => ({
           Component: (await import('@/features/categories/CategoriesPage')).CategoriesPage,

@@ -4,3 +4,4 @@ package-lock.json
 public/data
 *.generated.json
 docs/bible-book.schema.json
+src/data/recordings/collected.json

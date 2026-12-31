@@ -1,11 +1,11 @@
 import { Link } from 'react-router'
 
 import { SongCover } from '@/components/song/SongCover'
-import type { SongRecord } from '@/types/song.types'
+import type { Song } from '@/types/song.types'
 import { toSongPath } from '@/utils/paths'
 
 interface SongSummaryProps {
-  song: Pick<SongRecord, 'id' | 'title' | 'artist'>
+  song: Pick<Song, 'id' | 'title' | 'artist'>
   /** 제목을 찬양 상세 링크로 만든다. */
   isLinked?: boolean
 }

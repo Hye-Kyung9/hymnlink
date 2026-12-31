@@ -34,7 +34,10 @@ export type RecommendationStatus = 'ready' | 'insufficient_data'
 export interface SongRecord {
   id: string
   title: string
-  artist: string
+  /** 영문 제목 등 같은 곡을 부르는 다른 제목 */
+  alternateTitles: string[]
+  /** 원곡 아티스트. 찬송가는 작사자다. */
+  originalArtistId: string
   /** 확인되지 않은 정보는 추측하지 않고 null로 둔다. */
   album: string | null
   releaseYear: number | null
@@ -60,8 +63,10 @@ export interface LinkedBibleReference extends BibleReference {
   source: LinkSource
 }
 
-/** 화면에서 사용하는 형태. Repository가 연결된 구절을 합쳐서 반환한다. */
+/** 화면에서 사용하는 형태. Repository가 아티스트 이름과 연결된 구절을 합쳐서 반환한다. */
 export interface Song extends SongRecord {
+  /** 원곡 아티스트의 이름 */
+  artist: string
   youtubeUrl: string | null
   bibleReferences: LinkedBibleReference[]
 }

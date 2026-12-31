@@ -1,9 +1,20 @@
+import type { ReactNode } from 'react'
+
 import { LinkedReferenceItem } from '@/components/bible/LinkedReferenceItem'
 import { SongGrid } from '@/components/song/SongGrid'
 import type { SongDetail } from '@/services/song/songService'
 
+interface SongConnectionsProps {
+  detail: SongDetail
+  /** 말씀과 비슷한 찬양 사이에 넣을 내용 */
+  children?: ReactNode
+}
+
 /** 찬양에 담긴 말씀과 비슷한 찬양. 찬양 상세와 영상 상세가 함께 쓴다. */
-export function SongConnections({ detail: { song, similarSongs } }: { detail: SongDetail }) {
+export function SongConnections({
+  detail: { song, similarSongs },
+  children,
+}: SongConnectionsProps) {
   return (
     <>
       {song.bibleReferences.length > 0 && (
@@ -25,6 +36,7 @@ export function SongConnections({ detail: { song, similarSongs } }: { detail: So
           </div>
         </section>
       )}
+      {children}
       {similarSongs.length > 0 && (
         <section aria-labelledby="similar-songs" className="page-container py-14 sm:py-16">
           <h2

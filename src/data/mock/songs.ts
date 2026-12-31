@@ -9,7 +9,8 @@ const NO_LYRICS = {
 
 /**
  * 곡명과 아티스트는 음원 서비스와 찬송가 목록에서 확인한 정보만 싣는다.
- * - 찬송가: artist는 작사자, album은 새찬송가 장수
+ * - 찬송가: originalArtistId는 작사자, album은 새찬송가 장수
+ * - 같은 곡을 다른 팀이 불러도 곡을 새로 만들지 않는다. 부른 버전은 data/recordings에서 관리한다.
  * - 확인하지 못한 앨범·발매 연도·링크는 null
  * - youtubeVideoId: 워십팀 공식 채널에서 제목과 아티스트를 확인한 영상만
  * - 가사는 싣지 않는다.
@@ -18,7 +19,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'grace-son-kyungmin',
     title: '은혜',
-    artist: '손경민',
+    alternateTitles: [],
+    originalArtistId: 'son-kyungmin',
     album: '손경민 1집: 은혜',
     releaseYear: 2020,
     themes: ['grace', 'gratitude'],
@@ -33,7 +35,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'amazing-grace',
     title: '나 같은 죄인 살리신',
-    artist: '존 뉴턴',
+    alternateTitles: ['Amazing Grace'],
+    originalArtistId: 'john-newton',
     album: '새찬송가 305장',
     releaseYear: null,
     themes: ['grace', 'salvation', 'gratitude'],
@@ -47,8 +50,9 @@ export const SONGS: SongRecord[] = [
   },
   {
     id: 'way-maker',
-    title: '길을 만드시는 분 (Way Maker)',
-    artist: '시나치',
+    title: '길을 만드시는 분',
+    alternateTitles: ['Way Maker'],
+    originalArtistId: 'sinach',
     album: 'Way Maker',
     releaseYear: 2016,
     themes: ['faith', 'hope', 'restoration', 'waiting'],
@@ -63,7 +67,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'great-is-thy-faithfulness',
     title: '오 신실하신 주',
-    artist: '토마스 치솜',
+    alternateTitles: ['Great Is Thy Faithfulness'],
+    originalArtistId: 'thomas-chisholm',
     album: '새찬송가 393장',
     releaseYear: null,
     themes: ['grace', 'hope', 'gratitude'],
@@ -77,8 +82,9 @@ export const SONGS: SongRecord[] = [
   },
   {
     id: 'bless-the-lord-10000-reasons',
-    title: '송축해 내 영혼 (10,000 Reasons)',
-    artist: '맷 레드먼',
+    title: '송축해 내 영혼',
+    alternateTitles: ['10,000 Reasons'],
+    originalArtistId: 'matt-redman',
     album: '10,000 Reasons',
     releaseYear: 2011,
     themes: ['gratitude', 'joy'],
@@ -93,7 +99,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'it-is-well',
     title: '내 평생에 가는 길',
-    artist: '호레이쇼 스패포드',
+    alternateTitles: ['It Is Well with My Soul'],
+    originalArtistId: 'horatio-spafford',
     album: '새찬송가 413장',
     releaseYear: null,
     themes: ['peace', 'perseverance', 'faith'],
@@ -108,7 +115,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'in-the-wilderness',
     title: '광야를 지나며',
-    artist: '히즈윌',
+    alternateTitles: [],
+    originalArtistId: 'hiswill',
     album: '살아가다',
     releaseYear: 2013,
     themes: ['perseverance', 'lament', 'faith'],
@@ -122,8 +130,9 @@ export const SONGS: SongRecord[] = [
   },
   {
     id: 'everlasting-god',
-    title: '새 힘 얻으리 (Everlasting God)',
-    artist: '브렌튼 브라운',
+    title: '새 힘 얻으리',
+    alternateTitles: ['Everlasting God'],
+    originalArtistId: 'brenton-brown',
     album: 'Everlasting God',
     releaseYear: 2006,
     themes: ['waiting', 'hope', 'restoration'],
@@ -138,7 +147,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'gods-grace-park-jongho',
     title: '하나님의 은혜',
-    artist: '박종호',
+    alternateTitles: [],
+    originalArtistId: 'park-jongho',
     album: '모든 열방 주 볼 때까지',
     releaseYear: 2000,
     themes: ['grace', 'devotion', 'gratitude'],
@@ -153,7 +163,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'what-a-friend',
     title: '죄짐 맡은 우리 구주',
-    artist: '조셉 스크리븐',
+    alternateTitles: ['What a Friend We Have in Jesus'],
+    originalArtistId: 'joseph-scriven',
     album: '새찬송가 369장',
     releaseYear: null,
     themes: ['comfort', 'peace'],
@@ -167,8 +178,9 @@ export const SONGS: SongRecord[] = [
   },
   {
     id: 'as-the-deer',
-    title: '목마른 사슴 (As the Deer)',
-    artist: '마틴 나이스트롬',
+    title: '목마른 사슴',
+    alternateTitles: ['As the Deer'],
+    originalArtistId: 'martin-nystrom',
     album: null,
     releaseYear: null,
     themes: ['lament', 'waiting', 'devotion'],
@@ -183,7 +195,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'nearer-my-god',
     title: '내 주를 가까이 하게 함은',
-    artist: '사라 플라워 애덤스',
+    alternateTitles: ['Nearer, My God, to Thee'],
+    originalArtistId: 'sarah-flower-adams',
     album: '새찬송가 338장',
     releaseYear: null,
     themes: ['devotion', 'perseverance', 'comfort'],
@@ -198,7 +211,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'abide-in-me',
     title: '나의 안에 거하라',
-    artist: '류수영',
+    alternateTitles: [],
+    originalArtistId: 'ryu-suyoung',
     album: 'Abide in Me',
     releaseYear: 2002,
     themes: ['comfort', 'faith', 'peace'],
@@ -214,7 +228,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'i-lay-down-everything',
     title: '내가 주인 삼은',
-    artist: '전승연',
+    alternateTitles: [],
+    originalArtistId: 'jeon-seungyeon',
     album: '예배인도자 컨퍼런스 2005',
     releaseYear: 2005,
     themes: ['devotion', 'repentance'],
@@ -229,7 +244,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'a-mighty-fortress',
     title: '내 주는 강한 성이요',
-    artist: '마르틴 루터',
+    alternateTitles: ['A Mighty Fortress Is Our God'],
+    originalArtistId: 'martin-luther',
     album: '새찬송가 585장',
     releaseYear: null,
     themes: ['faith', 'perseverance'],
@@ -244,7 +260,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'place-you-called',
     title: '부르신 곳에서',
-    artist: '마커스워십',
+    alternateTitles: [],
+    originalArtistId: 'markers',
     album: 'Stand in Awe',
     releaseYear: 2009,
     themes: ['devotion', 'faith'],
@@ -258,8 +275,9 @@ export const SONGS: SongRecord[] = [
   },
   {
     id: 'blessed-be-your-name',
-    title: '주 이름 찬양 (Blessed Be Your Name)',
-    artist: '맷 레드먼',
+    title: '주 이름 찬양',
+    alternateTitles: ['Blessed Be Your Name'],
+    originalArtistId: 'matt-redman',
     album: 'Where Angels Fear to Tread',
     releaseYear: 2002,
     themes: ['lament', 'perseverance', 'faith'],
@@ -273,8 +291,9 @@ export const SONGS: SongRecord[] = [
   },
   {
     id: 'seek-ye-first',
-    title: '먼저 그 나라와 의를 구하라 (Seek Ye First)',
-    artist: '캐런 래퍼티',
+    title: '먼저 그 나라와 의를 구하라',
+    alternateTitles: ['Seek Ye First'],
+    originalArtistId: 'karen-lafferty',
     album: null,
     releaseYear: null,
     themes: ['kingdom', 'faith'],
@@ -289,7 +308,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'my-king-my-god',
     title: '왕이신 나의 하나님',
-    artist: '하스데반',
+    alternateTitles: [],
+    originalArtistId: 'ha-stephen',
     album: null,
     releaseYear: null,
     themes: ['kingdom', 'joy', 'gratitude'],
@@ -304,7 +324,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'born-to-be-loved',
     title: '당신은 사랑받기 위해 태어난 사람',
-    artist: '이민섭',
+    alternateTitles: [],
+    originalArtistId: 'lee-minseop',
     album: null,
     releaseYear: null,
     themes: ['love'],
@@ -318,8 +339,9 @@ export const SONGS: SongRecord[] = [
   },
   {
     id: 'create-in-me',
-    title: '정결한 맘 주시옵소서 (Create in Me a Clean Heart)',
-    artist: '키스 그린',
+    title: '정결한 맘 주시옵소서',
+    alternateTitles: ['Create in Me a Clean Heart'],
+    originalArtistId: 'keith-green',
     album: null,
     releaseYear: null,
     themes: ['repentance', 'restoration'],
@@ -333,8 +355,9 @@ export const SONGS: SongRecord[] = [
   },
   {
     id: 'still-hillsong',
-    title: '주 품에 품으소서 (Still)',
-    artist: '힐송워십',
+    title: '주 품에 품으소서',
+    alternateTitles: ['Still'],
+    originalArtistId: 'hillsong',
     album: 'Hope',
     releaseYear: 2003,
     themes: ['peace', 'faith', 'waiting'],
@@ -348,8 +371,9 @@ export const SONGS: SongRecord[] = [
   },
   {
     id: 'all-in-all',
-    title: '약할 때 강함 되시네 (You Are My All in All)',
-    artist: '데니스 저니건',
+    title: '약할 때 강함 되시네',
+    alternateTitles: ['You Are My All in All'],
+    originalArtistId: 'dennis-jernigan',
     album: null,
     releaseYear: null,
     themes: ['perseverance', 'salvation', 'faith'],
@@ -364,7 +388,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'lord-i-need-you',
     title: 'Lord, I Need You',
-    artist: '맷 마허',
+    alternateTitles: [],
+    originalArtistId: 'matt-maher',
     album: 'All the People Said Amen',
     releaseYear: 2013,
     themes: ['repentance', 'grace', 'devotion'],
@@ -379,7 +404,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'out-of-the-depths',
     title: '내가 깊은 곳에서',
-    artist: '알렉산더 피터스 (피득)',
+    alternateTitles: [],
+    originalArtistId: 'alexander-pieters',
     album: '새찬송가 363장',
     releaseYear: null,
     themes: ['lament', 'waiting', 'repentance', 'hope'],
@@ -394,7 +420,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'how-great-thou-art',
     title: '주 하나님 지으신 모든 세계',
-    artist: '칼 보버그',
+    alternateTitles: ['How Great Thou Art'],
+    originalArtistId: 'carl-boberg',
     album: '새찬송가 79장',
     releaseYear: null,
     themes: ['joy', 'gratitude', 'salvation'],
@@ -409,7 +436,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'trusting-heart',
     title: '주 안에 있는 나에게',
-    artist: '엘리자 휴잇',
+    alternateTitles: ['The Trusting Heart to Jesus Clings'],
+    originalArtistId: 'eliza-hewitt',
     album: '새찬송가 370장',
     releaseYear: null,
     themes: ['joy', 'comfort', 'faith'],
@@ -424,7 +452,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'just-as-i-am',
     title: '큰 죄에 빠진 날 위해',
-    artist: '샬럿 엘리엇',
+    alternateTitles: ['Just As I Am'],
+    originalArtistId: 'charlotte-elliott',
     album: '새찬송가 282장',
     releaseYear: null,
     themes: ['repentance', 'salvation', 'grace'],
@@ -439,7 +468,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'all-the-way',
     title: '나의 갈 길 다 가도록',
-    artist: '패니 크로스비',
+    alternateTitles: ['All the Way My Savior Leads Me'],
+    originalArtistId: 'fanny-crosby',
     album: '새찬송가 384장',
     releaseYear: null,
     themes: ['faith', 'gratitude', 'comfort'],
@@ -454,7 +484,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'more-love-to-thee',
     title: '내 구주 예수를 더욱 사랑',
-    artist: '엘리자베스 프렌티스',
+    alternateTitles: ['More Love to Thee'],
+    originalArtistId: 'elizabeth-prentiss',
     album: '새찬송가 314장',
     releaseYear: null,
     themes: ['love', 'devotion'],
@@ -470,7 +501,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'take-my-life',
     title: '나의 생명 드리니',
-    artist: '프랜시스 하버갈',
+    alternateTitles: ['Take My Life and Let It Be'],
+    originalArtistId: 'frances-havergal',
     album: '새찬송가 213장',
     releaseYear: null,
     themes: ['devotion', 'love'],
@@ -485,7 +517,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'god-will-take-care',
     title: '너 근심 걱정 말아라',
-    artist: '시빌라 마틴',
+    alternateTitles: ['God Will Take Care of You'],
+    originalArtistId: 'civilla-martin',
     album: '새찬송가 382장',
     releaseYear: null,
     themes: ['comfort', 'peace', 'faith'],
@@ -500,7 +533,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'showers-of-blessing',
     title: '빈 들에 마른 풀같이',
-    artist: '대니얼 휘틀',
+    alternateTitles: ['There Shall Be Showers of Blessing'],
+    originalArtistId: 'daniel-whittle',
     album: '새찬송가 183장',
     releaseYear: null,
     themes: ['restoration', 'grace'],
@@ -515,7 +549,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'solid-rock',
     title: '이 몸의 소망 무언가',
-    artist: '에드워드 모트',
+    alternateTitles: ['My Hope Is Built on Nothing Less'],
+    originalArtistId: 'edward-mote',
     album: '새찬송가 488장',
     releaseYear: null,
     themes: ['hope', 'faith', 'salvation'],
@@ -530,7 +565,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'my-fathers-world',
     title: '참 아름다워라',
-    artist: '몰트비 밥콕',
+    alternateTitles: ["This Is My Father's World"],
+    originalArtistId: 'maltbie-babcock',
     album: '새찬송가 478장',
     releaseYear: null,
     themes: ['joy', 'gratitude'],
@@ -545,7 +581,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'joyful-joyful',
     title: '기뻐하며 경배하세',
-    artist: '헨리 반 다이크',
+    alternateTitles: ['Joyful, Joyful, We Adore Thee'],
+    originalArtistId: 'henry-van-dyke',
     album: '새찬송가 64장',
     releaseYear: null,
     themes: ['joy', 'love'],
@@ -560,7 +597,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'i-know-whom',
     title: '아 하나님의 은혜로',
-    artist: '대니얼 휘틀',
+    alternateTitles: ['I Know Whom I Have Believed'],
+    originalArtistId: 'daniel-whittle',
     album: '새찬송가 310장',
     releaseYear: null,
     themes: ['grace', 'faith'],
@@ -575,7 +613,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'have-thine-own-way',
     title: '주님의 뜻을 이루소서',
-    artist: '애들레이드 폴라드',
+    alternateTitles: ['Have Thine Own Way, Lord'],
+    originalArtistId: 'adelaide-pollard',
     album: '새찬송가 425장',
     releaseYear: null,
     themes: ['devotion'],
@@ -590,7 +629,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'glorious-things',
     title: '시온성과 같은 교회',
-    artist: '존 뉴턴',
+    alternateTitles: ['Glorious Things of Thee Are Spoken'],
+    originalArtistId: 'john-newton',
     album: '새찬송가 210장',
     releaseYear: null,
     themes: ['kingdom', 'joy'],
@@ -605,7 +645,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'jesus-shall-reign',
     title: '햇빛을 받는 곳마다',
-    artist: '아이작 와츠',
+    alternateTitles: ['Jesus Shall Reign'],
+    originalArtistId: 'isaac-watts',
     album: '새찬송가 138장',
     releaseYear: null,
     themes: ['kingdom', 'hope'],
@@ -620,7 +661,8 @@ export const SONGS: SongRecord[] = [
   {
     id: 'like-a-shepherd',
     title: '선한 목자 되신 우리 주',
-    artist: '도로시 스럽',
+    alternateTitles: ['Savior, Like a Shepherd Lead Us'],
+    originalArtistId: 'dorothy-thrupp',
     album: '새찬송가 569장',
     releaseYear: null,
     themes: ['comfort', 'peace', 'love'],

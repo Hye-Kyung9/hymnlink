@@ -6,6 +6,10 @@ export function toSongPath(songId: string) {
   return generatePath(ROUTES.SONG_DETAIL, { id: songId })
 }
 
+export function toArtistPath(artistId: string) {
+  return generatePath(ROUTES.ARTIST, { id: artistId })
+}
+
 export function toCategoryPath(categoryId: string) {
   return generatePath(ROUTES.CATEGORY_DETAIL, { id: categoryId })
 }
@@ -60,7 +64,23 @@ export const SEARCH_PARAMS = {
   SOURCE: 'source',
   /** 목록에서 펼쳐 둔 영상 수. 상세 화면에서 돌아와도 같은 위치가 보이게 한다. */
   COUNT: 'count',
+  /** 찬양 상세에서 고른 아티스트의 id */
+  ARTIST: 'artist',
+  /** 찬양 상세에서 고른 버전 종류 */
+  VERSION: 'version',
+  /** 'all'이면 찬양 상세에서 모든 버전을 펼친다. */
+  VIEW: 'view',
 } as const
+
+/** 찬양 상세를 열면서 한 아티스트의 영상만 고른다. */
+export function toSongVersionsPath(songId: string, artistId: string | null) {
+  const path = toSongPath(songId)
+  return artistId ? `${path}?${SEARCH_PARAMS.ARTIST}=${artistId}` : path
+}
+
+export function toTeamVideosPath(teamId: string) {
+  return `${ROUTES.LATEST}?${SEARCH_PARAMS.TEAM}=${teamId}`
+}
 
 export type SearchRoute = typeof ROUTES.BIBLE_SEARCH | typeof ROUTES.SONG_SEARCH
 
