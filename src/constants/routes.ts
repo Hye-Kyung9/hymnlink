@@ -6,6 +6,7 @@ export const ROUTES = {
   CATEGORIES: '/categories',
   CATEGORY_DETAIL: '/categories/:id',
   SETLISTS: '/setlists',
+  SETLIST_DETAIL: '/setlists/:id',
 } as const
 
 export const NAV_ITEMS = [

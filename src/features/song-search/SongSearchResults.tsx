@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ROUTES } from '@/constants/routes'
 import { SongSearchResultCard } from '@/features/song-search/SongSearchResultCard'
-import { useSongSearch } from '@/features/song-search/useSongSearch'
+import { useSongSearch } from '@/hooks/useSongSearch'
 
 const SKELETON_COUNT = 3
 

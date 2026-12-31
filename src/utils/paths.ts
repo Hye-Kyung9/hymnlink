@@ -10,6 +10,13 @@ export function toCategoryPath(categoryId: string) {
   return generatePath(ROUTES.CATEGORY_DETAIL, { id: categoryId })
 }
 
+/** 콘티 id 자리에 쓰면 새 콘티 화면이 열린다. */
+export const NEW_SETLIST_ID = 'new'
+
+export function toSetlistPath(setlistId: string) {
+  return generatePath(ROUTES.SETLIST_DETAIL, { id: setlistId })
+}
+
 export const SEARCH_PARAMS = {
   QUERY: 'q',
   /** 검색된 여러 구절 중 선택한 구절의 id */

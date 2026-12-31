@@ -17,3 +17,6 @@ export interface Setlist {
   createdAt: string
   updatedAt: string
 }
+
+/** 저장 시각이 정해지기 전의 콘티 */
+export type SetlistDraft = Omit<Setlist, 'createdAt' | 'updatedAt'>

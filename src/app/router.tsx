@@ -49,6 +49,12 @@ export const router = createBrowserRouter([
           Component: (await import('@/features/setlists/SetlistsPage')).SetlistsPage,
         }),
       },
+      {
+        path: ROUTES.SETLIST_DETAIL,
+        lazy: async () => ({
+          Component: (await import('@/features/setlists/SetlistEditorPage')).SetlistEditorPage,
+        }),
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
