@@ -10,8 +10,8 @@ export type RecommendationSource = LinkSource | 'rule'
 
 /** 추천의 기준이 되는 말씀 정보. AI 추천으로 바꿔도 이 형태는 유지한다. */
 export interface RecommendationRequest {
-  /** 등록된 구절이 아니면(직접 입력한 본문) null */
-  referenceId: string | null
+  /** 검색한 범위와 겹치는 등록 구절. 없으면(직접 입력한 본문 등) 빈 배열 */
+  referenceIds: string[]
   /** 추천 이유에 표시할 이름. 예: 시편 23:1-3 */
   label: string
   themes: ThemeId[]

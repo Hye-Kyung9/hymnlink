@@ -32,8 +32,8 @@ export function SongSearchResults({ query }: SongSearchResultsProps) {
     return (
       <EmptyState
         icon={SearchX}
-        title={`‘${query}’에 맞는 찬양이 없습니다`}
-        description="아직 등록되지 않은 찬양일 수 있습니다. 가사 검색은 지원하지 않으니 제목, 아티스트, 주제로 찾아보세요."
+        title={`등록된 찬양 중에는 ‘${query}’에 맞는 곡이 없습니다`}
+        description="아래에서 YouTube 영상을 찾거나, 제목, 아티스트, 주제를 바꿔 검색해 보세요."
         action={
           <Button asChild variant="outline">
             <Link to={ROUTES.CATEGORIES}>주제별 탐색</Link>

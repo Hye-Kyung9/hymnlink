@@ -9,6 +9,11 @@ const MIN_SIMILARITY = 0.5
 /** 옆 절을 이을 때, 겹치는 글자 쌍 중 앞서 찾은 절에 없던 것의 최소 비율 */
 const MIN_NEW_RATIO = 0.5
 const CHAR_CODE_RANGE = 0x10000
+/** 이만큼 이어진 어절이 같으면 우연이 아니라 말씀을 옮긴 표현으로 본다. */
+const QUOTE_WORD_COUNT = 3
+const MIN_QUOTE_LENGTH = 8
+/** '여호와께서 이같이 말씀하시되'처럼 여러 절에 되풀이되는 표현은 근거로 쓰지 않는다. */
+const MAX_QUOTE_VERSES = 3
 
 /**
  * 책 하나의 검색 색인. 비교용으로 바꾼 본문을 한 문자열로 이어 두어
@@ -21,6 +26,8 @@ export interface VerseIndex {
   starts: number[]
   /** 어절이 시작하는 위치. '필요한'보다 '요한'이 앞에 오게 하는 데 쓴다. */
   wordStarts: Set<number>
+  /** wordStarts와 같은 값을 순서대로 훑기 위한 목록 */
+  wordStartList: number[]
 }
 
 export function createVerseIndex(allVerses: BibleVerse[]): VerseIndex {
@@ -36,7 +43,7 @@ export function createVerseIndex(allVerses: BibleVerse[]): VerseIndex {
       haystack += toSearchText(word)
     }
   }
-  return { verses, haystack, starts, wordStarts }
+  return { verses, haystack, starts, wordStarts, wordStartList: [...wordStarts] }
 }
 
 function getEnd({ starts, haystack }: VerseIndex, index: number) {
@@ -139,4 +146,57 @@ export function findSimilarVerses(indexes: VerseIndex[], text: string): BibleVer
   while (extendTo(first - 1)) first -= 1
   while (extendTo(last + 1)) last += 1
   return index.verses.slice(first, last + 1)
+}
+
+export interface QuotedVerse {
+  verse: BibleVerse
+  /** 글에 그대로 나온 말씀 속 표현 */
+  phrase: string
+  quoteCount: number
+}
+
+/** 글 안에 표현이 그대로 들어 있는 절을 찾는다. 많이 옮긴 절이 앞에 온다. */
+export function findQuotedVerses(indexes: VerseIndex[], text: string): QuotedVerse[] {
+  const target = toSearchText(text)
+  const heads = new Set<string>()
+  for (let i = 0; i + MIN_QUOTE_LENGTH <= target.length; i += 1) {
+    heads.add(target.slice(i, i + MIN_QUOTE_LENGTH))
+  }
+
+  const quotes = new Map<string, { verse: BibleVerse; wordOrder: number }[]>()
+  for (const index of indexes) {
+    const wordStarts = index.wordStartList
+    let word = 0
+    index.verses.forEach((verse, order) => {
+      const end = getEnd(index, order)
+      const firstWord = word
+      for (; (wordStarts[word] ?? Infinity) < end; word += 1) {
+        if ((wordStarts[word + QUOTE_WORD_COUNT - 1] ?? Infinity) >= end) continue
+        const start = wordStarts[word] ?? 0
+        const quote = index.haystack.slice(
+          start,
+          Math.min(wordStarts[word + QUOTE_WORD_COUNT] ?? end, end),
+        )
+        if (quote.length < MIN_QUOTE_LENGTH || !heads.has(quote.slice(0, MIN_QUOTE_LENGTH)))
+          continue
+        if (!target.includes(quote)) continue
+        quotes.set(quote, [...(quotes.get(quote) ?? []), { verse, wordOrder: word - firstWord }])
+      }
+    })
+  }
+
+  const found = new Map<BibleVerse, QuotedVerse>()
+  for (const places of quotes.values()) {
+    if (places.length > MAX_QUOTE_VERSES) continue
+    for (const { verse, wordOrder } of places) {
+      const existing = found.get(verse)
+      const words = verse.text.split(' ').filter((item) => toSearchText(item))
+      found.set(verse, {
+        verse,
+        phrase: existing?.phrase ?? words.slice(wordOrder, wordOrder + QUOTE_WORD_COUNT).join(' '),
+        quoteCount: (existing?.quoteCount ?? 0) + 1,
+      })
+    }
+  }
+  return [...found.values()].toSorted((a, b) => b.quoteCount - a.quoteCount)
 }

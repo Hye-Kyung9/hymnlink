@@ -64,13 +64,13 @@ export const router = createBrowserRouter([
       {
         path: ROUTES.LATEST,
         lazy: async () => ({
-          Component: (await import('@/features/latest/LatestPage')).LatestPage,
+          Component: (await import('@/features/youtube/LatestPage')).LatestPage,
         }),
       },
       {
         path: ROUTES.LATEST_VIDEO,
         lazy: async () => ({
-          Component: (await import('@/features/latest/VideoDetailPage')).VideoDetailPage,
+          Component: (await import('@/features/youtube/VideoDetailPage')).VideoDetailPage,
         }),
       },
       {

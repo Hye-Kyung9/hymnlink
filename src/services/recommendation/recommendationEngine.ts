@@ -49,7 +49,7 @@ function toRuleReason(
 }
 
 function evaluateSong(song: Song, request: RecommendationRequest): SongRecommendation | null {
-  const directLink = findDirectLink(song, request.referenceId)
+  const directLink = findDirectLink(song, request.referenceIds)
   const closest = findClosestReference(song, request)
 
   const matchedThemes = matchThemes(request.themes, song.themes)

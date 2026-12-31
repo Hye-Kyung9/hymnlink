@@ -43,8 +43,9 @@ async function searchVideos(request: YoutubeSearchRequest): Promise<YoutubeVideo
   return page
 }
 
-async function findVideo(videoId: string) {
-  return getSource().fetchVideo(videoId)
+/** 전체 설명에는 가사가 적혀 있을 수 있어 브라우저 저장소에 담지 않는다. */
+async function findVideos(videoIds: string[]) {
+  return getSource().fetchVideos(videoIds)
 }
 
 export const youtubeRepository = {
@@ -52,5 +53,5 @@ export const youtubeRepository = {
   findChannels,
   findUploads,
   searchVideos,
-  findVideo,
+  findVideos,
 }

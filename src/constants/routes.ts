@@ -19,6 +19,5 @@ export const NAV_ITEMS = [
   { label: '말씀으로 찬양 찾기', to: ROUTES.BIBLE_SEARCH },
   { label: '찬양으로 말씀 찾기', to: ROUTES.SONG_SEARCH },
   { label: '주제별 탐색', to: ROUTES.CATEGORIES },
-  { label: '최신 찬양', to: ROUTES.LATEST },
   { label: '나의 콘티', to: ROUTES.SETLISTS },
 ] as const

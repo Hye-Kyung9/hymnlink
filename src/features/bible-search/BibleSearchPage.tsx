@@ -18,8 +18,8 @@ const LONG_TEXT = {
 const EXAMPLE_GROUPS = [
   {
     title: '성경 구절',
-    description: '책과 장, 절을 입력하세요. 시 23:1처럼 줄여 써도 됩니다.',
-    examples: ['시편 23편 1절', '이사야 40:31', '롬 12:1'],
+    description: '책과 장, 절을 입력하세요. 마 6:31-34처럼 범위를 적으면 그 절만큼 찾습니다.',
+    examples: ['시편 23편 1절', '마 6:31-34', '롬 12:1'],
   },
   {
     title: '본문 속 단어',

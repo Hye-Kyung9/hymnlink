@@ -9,10 +9,10 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { YoutubeAttribution } from '@/components/youtube/YoutubeAttribution'
 import { YoutubePlayer } from '@/components/youtube/YoutubePlayer'
 import { ROUTES } from '@/constants/routes'
-import { SampleNotice } from '@/features/latest/SampleNotice'
-import { useVideoDetail } from '@/features/latest/useYoutubeVideos'
-import { LinkedSongPanel, UnlinkedVideoPanel } from '@/features/latest/VideoSongPanel'
-import { YoutubeErrorState } from '@/features/latest/YoutubeErrorState'
+import { SampleNotice } from '@/features/youtube/SampleNotice'
+import { useVideoDetail } from '@/features/youtube/useYoutubeVideos'
+import { LinkedSongPanel, UnlinkedVideoPanel } from '@/features/youtube/VideoSongPanel'
+import { YoutubeErrorState } from '@/features/youtube/YoutubeErrorState'
 import type { VideoDetail } from '@/services/youtube/latestVideoService'
 import type { YoutubeVideo } from '@/types/youtube.types'
 import { formatDate } from '@/utils/date'
@@ -41,10 +41,10 @@ export function VideoDetailPage() {
           <EmptyState
             icon={VideoOff}
             title="삭제되었거나 비공개로 바뀐 영상입니다"
-            description="최신 찬양 목록에서 다른 영상을 찾아보세요."
+            description="워십팀 최신 영상에서 다른 영상을 찾아보세요."
             action={
               <Button asChild>
-                <Link to={ROUTES.LATEST}>최신 찬양 보기</Link>
+                <Link to={ROUTES.LATEST}>최신 영상 보기</Link>
               </Button>
             }
           />
@@ -56,7 +56,7 @@ export function VideoDetailPage() {
 }
 
 function VideoDetailContent({ detail }: { detail: VideoDetail }) {
-  const { video, linkedSong, sameTitleSongs } = detail
+  const { video, linkedSong, sameTitleSongs, verseLinks } = detail
 
   return (
     <>
@@ -84,7 +84,7 @@ function VideoDetailContent({ detail }: { detail: VideoDetail }) {
           {linkedSong ? (
             <LinkedSongPanel song={linkedSong.song} />
           ) : (
-            <UnlinkedVideoPanel sameTitleSongs={sameTitleSongs} />
+            <UnlinkedVideoPanel sameTitleSongs={sameTitleSongs} verseLinks={verseLinks} />
           )}
         </div>
       </div>
@@ -110,15 +110,15 @@ function PlaybackUnavailable({ video }: { video: YoutubeVideo }) {
 
 /** 목록에서 들어왔다면 보던 조건 그대로 돌아간다. */
 function BackToListLink() {
-  const { state } = useLocation() as { state: { listSearch?: string } | null }
+  const { state } = useLocation() as { state: { from?: string } | null }
 
   return (
     <Link
-      to={`${ROUTES.LATEST}${state?.listSearch ?? ''}`}
+      to={state?.from ?? ROUTES.LATEST}
       className="inline-flex min-h-9 items-center gap-1.5 rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline"
     >
       <ArrowLeft className="size-4" aria-hidden="true" />
-      최신 찬양
+      {state?.from ? '이전 목록' : '워십팀 최신 영상'}
     </Link>
   )
 }

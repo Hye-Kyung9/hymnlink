@@ -3,9 +3,9 @@ import { matchThemes } from '@/services/recommendation/themeMatcher'
 import type { RecommendationRequest } from '@/types/recommendation.types'
 import type { LinkedBibleReference, Song } from '@/types/song.types'
 
-/** 검색한 구절과 찬양이 직접 연결되어 있으면 그 연결을 반환한다. */
-export function findDirectLink(song: Song, referenceId: string | null) {
-  return song.bibleReferences.find(({ id }) => id === referenceId) ?? null
+/** 검색한 범위에 든 구절과 찬양이 직접 연결되어 있으면 그 연결을 반환한다. */
+export function findDirectLink(song: Song, referenceIds: string[]) {
+  return song.bibleReferences.find(({ id }) => referenceIds.includes(id)) ?? null
 }
 
 /**
@@ -14,10 +14,10 @@ export function findDirectLink(song: Song, referenceId: string | null) {
  */
 export function findClosestReference(
   song: Song,
-  { referenceId, keywords, themes }: RecommendationRequest,
+  { referenceIds, keywords, themes }: RecommendationRequest,
 ): { reference: LinkedBibleReference; keywordMatches: KeywordMatch[] } | null {
   const [closest] = song.bibleReferences
-    .filter(({ id }) => id !== referenceId)
+    .filter(({ id }) => !referenceIds.includes(id))
     .map((reference) => ({
       reference,
       keywordMatches: matchKeywords(keywords, reference.keywords),

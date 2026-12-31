@@ -4,7 +4,7 @@ import { youtubeRepository } from '@/data/repositories/youtubeRepository'
 import { WORSHIP_TEAMS } from '@/data/worshipTeams'
 import { getLatestVideos, getVideoDetail } from '@/services/youtube/latestVideoService'
 import { getWorshipTeams } from '@/services/youtube/worshipTeamService'
-import type { YoutubeVideo } from '@/types/youtube.types'
+import type { YoutubeVideo, YoutubeVideoDetail } from '@/types/youtube.types'
 import { YoutubeError } from '@/utils/youtubeError'
 
 vi.mock('@/data/repositories/youtubeRepository', () => ({
@@ -13,13 +13,13 @@ vi.mock('@/data/repositories/youtubeRepository', () => ({
     findChannels: vi.fn(),
     findUploads: vi.fn(),
     searchVideos: vi.fn(),
-    findVideo: vi.fn(),
+    findVideos: vi.fn(),
   },
 }))
 
 const repository = vi.mocked(youtubeRepository)
 
-function createVideo(id: string, publishedAt: string, title = id): YoutubeVideo {
+function createVideo(id: string, publishedAt: string, title = id): YoutubeVideoDetail {
   return {
     id,
     title,
@@ -29,6 +29,7 @@ function createVideo(id: string, publishedAt: string, title = id): YoutubeVideo 
     publishedAt,
     thumbnailUrl: null,
     isEmbeddable: true,
+    durationSeconds: 240,
   }
 }
 
@@ -87,22 +88,23 @@ describe('getLatestVideos', () => {
 
 describe('getVideoDetail', () => {
   it('공식 영상으로 등록된 찬양이면 말씀과 비슷한 찬양을 함께 반환한다', async () => {
-    repository.findVideo.mockResolvedValue(createVideo('PO4Z8mr6yyk', '2021-07-19'))
+    repository.findVideos.mockResolvedValue([createVideo('PO4Z8mr6yyk', '2021-07-19')])
     const detail = await getVideoDetail('PO4Z8mr6yyk')
     expect(detail?.linkedSong?.song.id).toBe('place-you-called')
     expect(detail?.linkedSong?.song.bibleReferences.length).toBeGreaterThan(0)
     expect(detail?.sameTitleSongs).toEqual([])
   })
 
-  it('등록되지 않은 영상은 말씀을 붙이지 않고 제목이 같은 찬양만 후보로 알린다', async () => {
-    repository.findVideo.mockResolvedValue(createVideo('x', '2026-12-30', '은혜 | 주일 예배'))
+  it('등록되지 않은 영상에 근거가 없으면 말씀을 붙이지 않고, 제목이 같은 찬양만 후보로 알린다', async () => {
+    repository.findVideos.mockResolvedValue([createVideo('x', '2026-12-30', '은혜 | 주일 예배')])
     const detail = await getVideoDetail('x')
     expect(detail?.linkedSong).toBeNull()
+    expect(detail?.verseLinks).toEqual([])
     expect(detail?.sameTitleSongs.map(({ id }) => id)).toContain('grace-son-kyungmin')
   })
 
   it('없는 영상은 null을 반환한다', async () => {
-    repository.findVideo.mockResolvedValue(null)
+    repository.findVideos.mockResolvedValue([])
     expect(await getVideoDetail('none')).toBeNull()
   })
 })

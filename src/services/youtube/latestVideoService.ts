@@ -2,6 +2,7 @@ import { songRepository } from '@/data/repositories/songRepository'
 import { youtubeRepository } from '@/data/repositories/youtubeRepository'
 import { getSongDetail, type SongDetail } from '@/services/song/songService'
 import { findSameTitleSongs } from '@/services/youtube/videoMatcher'
+import { findVideoVerseLinks, type VideoVerseLink } from '@/services/youtube/videoVerseMatcher'
 import { loadChannels } from '@/services/youtube/worshipTeamService'
 import type { Song } from '@/types/song.types'
 import type { YoutubeSearchRequest, YoutubeVideo, YoutubeVideoPage } from '@/types/youtube.types'
@@ -55,11 +56,13 @@ export interface VideoDetail {
   linkedSong: SongDetail | null
   /** 등록된 영상은 아니지만 제목이 같은 찬양. 같은 곡인지는 확인되지 않았다. */
   sameTitleSongs: Song[]
+  /** 등록되지 않은 영상의 제목과 설명에서 찾은 말씀 */
+  verseLinks: VideoVerseLink[]
 }
 
 export async function getVideoDetail(videoId: string): Promise<VideoDetail | null> {
-  const [video, songs] = await Promise.all([
-    youtubeRepository.findVideo(videoId),
+  const [[video], songs] = await Promise.all([
+    youtubeRepository.findVideos([videoId]),
     songRepository.findAll(),
   ])
   if (!video) return null
@@ -69,5 +72,6 @@ export async function getVideoDetail(videoId: string): Promise<VideoDetail | nul
     video,
     linkedSong: linkedSong ? await getSongDetail(linkedSong.id) : null,
     sameTitleSongs: linkedSong ? [] : findSameTitleSongs(video.title, songs),
+    verseLinks: linkedSong ? [] : await findVideoVerseLinks(video),
   }
 }

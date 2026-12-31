@@ -79,7 +79,7 @@ function BibleQuickSearch({ query }: { query: string }) {
     <div className="space-y-10">
       {location && (
         <Link
-          to={toChapterPath(location.bookId, location.chapter, location.verse)}
+          to={toChapterPath(location.bookId, location.chapter, location.verse, location.verseEnd)}
           className="flex min-h-12 w-fit items-center rounded-md border bg-card px-4 font-semibold text-sage transition-colors hover:border-sage hover:bg-sage-soft"
         >
           {location.label} 읽기

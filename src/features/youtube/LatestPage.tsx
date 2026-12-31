@@ -3,14 +3,18 @@ import { Video } from 'lucide-react'
 import { EmptyState } from '@/components/common/EmptyState'
 import { PageHeader } from '@/components/common/PageHeader'
 import { Button } from '@/components/ui/button'
-import { LatestSearchForm } from '@/features/latest/LatestSearchForm'
-import { AllTeamsVideos, TeamVideos, YoutubeSearchVideos } from '@/features/latest/LatestVideoLists'
-import { RegisteredSongs } from '@/features/latest/RegisteredSongs'
-import { SampleNotice } from '@/features/latest/SampleNotice'
-import { TeamFilter } from '@/features/latest/TeamFilter'
-import { TeamIntro } from '@/features/latest/TeamIntro'
-import { useLatestFilters } from '@/features/latest/useLatestFilters'
-import { useWorshipTeams } from '@/features/latest/useYoutubeVideos'
+import { LatestSearchForm } from '@/features/youtube/LatestSearchForm'
+import {
+  AllTeamsVideos,
+  TeamVideos,
+  YoutubeSearchVideos,
+} from '@/features/youtube/LatestVideoLists'
+import { RegisteredSongs } from '@/features/youtube/RegisteredSongs'
+import { SampleNotice } from '@/features/youtube/SampleNotice'
+import { TeamFilter } from '@/features/youtube/TeamFilter'
+import { TeamIntro } from '@/features/youtube/TeamIntro'
+import { useLatestFilters } from '@/features/youtube/useLatestFilters'
+import { useWorshipTeams } from '@/features/youtube/useYoutubeVideos'
 
 export function LatestPage() {
   const { data: teams } = useWorshipTeams()
@@ -69,7 +73,7 @@ export function LatestPage() {
   return (
     <>
       <PageHeader
-        title="최신 찬양"
+        title="워십팀 최신 영상"
         description="워십팀이 새로 올린 찬양 영상을 살펴보고, 등록된 찬양이면 관련 말씀까지 이어서 확인하세요."
       />
       <div className="page-container space-y-10 pb-20">

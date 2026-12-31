@@ -10,6 +10,8 @@ import { toSearchPath } from '@/utils/paths'
 
 interface PassagePanelProps {
   title: string
+  /** 요청한 범위와 보여 주는 범위가 다를 때의 안내 */
+  notice?: string | null
   text: ReactNode
   summary: string
   themes: ThemeId[]
@@ -20,6 +22,7 @@ interface PassagePanelProps {
 
 export function PassagePanel({
   title,
+  notice,
   text,
   summary,
   themes,
@@ -31,6 +34,7 @@ export function PassagePanel({
       <h2 id="passage-title" className="font-semibold text-sage">
         {title}
       </h2>
+      {notice && <p className="mt-1 text-sm text-muted-foreground">{notice}</p>}
       <blockquote className="mt-3 font-serif text-lg leading-loose font-medium text-primary sm:text-xl sm:leading-loose">
         {text}
       </blockquote>

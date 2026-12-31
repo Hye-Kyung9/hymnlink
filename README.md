@@ -41,7 +41,7 @@ src/
 
 「성경전서 개역한글판」(대한성서공회) 66권 1,189장을 책별 JSON으로 담고 있습니다. 출처, 이용 조건, 대조 결과와 한계는 [docs/bible-data.md](docs/bible-data.md)에 있습니다.
 
-## 최신 찬양 (YouTube)
+## YouTube 찬양
 
 API 키가 없어도 개발 서버에서는 예시 데이터로 동작합니다. 키 발급, 하루 한도, 워십팀 채널 관리 방법은 [docs/youtube.md](docs/youtube.md)에 있습니다.
 

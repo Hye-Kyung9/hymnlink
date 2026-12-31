@@ -8,9 +8,9 @@ export interface ParsedReference {
   verses: { start: number; end: number } | null
 }
 
-/** 23편 1절, 23:1-3, 23장, 23 1 */
+/** 23편 1절, 23:1-3, 23장, 23 1, 6장 31절부터 34절까지 */
 const LOCATION_PATTERN =
-  /^(\d+)(?:\s*(?:편|장|[:.])|\s|$)\s*(?:(\d+)\s*절?(?:\s*[-~–]\s*(\d+)\s*절?)?)?$/
+  /^(\d+)(?:\s*(?:편|장|[:.])|\s|$)\s*(?:(\d+)\s*절?(?:\s*(?:[-~–—∼～]|부터|에서)\s*(\d+)\s*절?(?:\s*까지)?)?)?$/
 
 /** '요한일서'가 '요'로 잘못 읽히지 않도록 긴 이름부터 비교한다. */
 const BOOK_NAMES = BIBLE_BOOKS.flatMap((book) =>

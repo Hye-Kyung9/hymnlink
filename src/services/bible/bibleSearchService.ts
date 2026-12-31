@@ -23,8 +23,12 @@ export interface VersesResult {
   verses: BibleVerse[]
   themes: ThemeId[]
   keywords: string[]
-  /** 일부가 겹쳐 추천 기준으로 삼은 구절. 있으면 주제와 키워드도 이 구절의 것이다. */
-  basis: BibleReference | null
+  /** 요청한 범위와 겹쳐 추천 기준으로 삼은 구절. 주제와 키워드에 이 구절들의 것이 들어 있다. */
+  bases: BibleReference[]
+  /** 절을 적지 않고 장 전체를 찾았는지 */
+  isWholeChapter: boolean
+  /** 요청한 범위와 보여 주는 범위가 다르면 그 까닭 */
+  notice: string | null
 }
 
 export type BibleSearchResult =
@@ -43,16 +47,44 @@ export type BibleSearchResult =
 async function toVersesResult(
   label: string,
   verses: BibleVerse[],
-  basis: BibleReference | null,
+  options: Partial<Pick<VersesResult, 'bases' | 'isWholeChapter' | 'notice'>> = {},
 ): Promise<VersesResult> {
-  const { themes, keywords } =
-    basis ??
-    analyzeText(
-      verses.map(({ text }) => text).join(' '),
-      await categoryRepository.findAll(),
-      await bibleRepository.findAll(),
-    )
-  return { status: 'verses', label, verses, themes, keywords, basis }
+  const { bases = [], isWholeChapter = false, notice = null } = options
+  // 등록된 구절이 담지 않은 절의 내용도 추천에 반영되도록, 나머지 절은 본문의 단어로 추정한다.
+  const uncovered = verses.filter(
+    ({ verse }) => !bases.some((base) => base.verseStart <= verse && verse <= base.verseEnd),
+  )
+  const estimated = analyzeText(
+    uncovered.map(({ text }) => text).join(' '),
+    await categoryRepository.findAll(),
+    await bibleRepository.findAll(),
+  )
+  const sources = [...bases, estimated]
+  return {
+    status: 'verses',
+    label,
+    verses,
+    themes: [...new Set(sources.flatMap(({ themes }) => themes))],
+    keywords: [...new Set(sources.flatMap(({ keywords }) => keywords))],
+    bases,
+    isWholeChapter,
+    notice,
+  }
+}
+
+function findOverlapping(
+  passages: BibleReference[],
+  bookId: string,
+  chapter: number,
+  range: { start: number; end: number },
+) {
+  return passages.filter(
+    (passage) =>
+      passage.bookId === bookId &&
+      passage.chapter === chapter &&
+      passage.verseStart <= range.end &&
+      passage.verseEnd >= range.start,
+  )
 }
 
 /** 요청한 절을 그대로 보여 준다. 앞 절에 합쳐진 절에서 시작하면 본문이 있는 절부터 보여 준다. */
@@ -64,28 +96,19 @@ async function findVerses(
 ): Promise<BibleSearchResult> {
   const chapterVerses = await bibleTextRepository.findChapter(id, chapter)
   const requested = chapterVerses.find(({ verse }) => verse === range.start)
-  if (!requested) {
-    const label = formatChapter(name, chapter)
-    return {
-      status: 'invalid',
-      message: `${label}${getParticle(label, '은/는')} ${chapterVerses.length}절까지 있습니다.`,
-    }
-  }
+  const chapterLabel = formatChapter(name, chapter)
+  const lengthNotice = `${chapterLabel}${getParticle(chapterLabel, '은/는')} ${chapterVerses.length}절까지 있습니다.`
+  if (!requested) return { status: 'invalid', message: lengthNotice }
 
   const verseStart = requested.mergedInto ?? range.start
   const verseEnd = Math.min(range.end, chapterVerses.length)
-  const label = formatReference({ bookName: name, chapter, verseStart, verseEnd })
-  const basis = passages.find(
-    (passage) =>
-      passage.bookId === id &&
-      passage.chapter === chapter &&
-      passage.verseStart <= verseEnd &&
-      passage.verseEnd >= verseStart,
-  )
   return toVersesResult(
-    label,
+    formatReference({ bookName: name, chapter, verseStart, verseEnd }),
     chapterVerses.filter(({ verse }) => verse >= verseStart && verse <= verseEnd),
-    basis ?? null,
+    {
+      bases: findOverlapping(passages, id, chapter, { start: verseStart, end: verseEnd }),
+      notice: range.end > chapterVerses.length ? lengthNotice : null,
+    },
   )
 }
 
@@ -100,12 +123,12 @@ async function searchByReference(
     }
   }
 
-  // 메타데이터가 있는 구절이 요청한 범위를 모두 담고 있으면 그 구절의 추천을 쓴다.
+  // 절까지 적었으면 요청한 범위만 보여 준다. 등록된 구절과 범위가 똑같을 때만 그 구절을 그대로 쓴다.
   const registered = passages.filter(
     (passage) =>
       passage.bookId === book.id &&
       (chapter === null || passage.chapter === chapter) &&
-      (!verses || (passage.verseStart <= verses.start && passage.verseEnd >= verses.end)),
+      (!verses || (passage.verseStart === verses.start && passage.verseEnd === verses.end)),
   )
   if (registered.length > 0) return { status: 'found', passages: registered, isTextQuery: false }
 
@@ -114,7 +137,7 @@ async function searchByReference(
   return toVersesResult(
     formatChapter(book.name, chapter),
     await bibleTextRepository.findChapter(book.id, chapter),
-    null,
+    { isWholeChapter: true },
   )
 }
 
@@ -128,7 +151,6 @@ async function searchByPastedText(text: string): Promise<BibleSearchResult | nul
   return toVersesResult(
     formatReference({ bookName, chapter, verseStart: first.verse, verseEnd: last.verse }),
     verses,
-    null,
   )
 }
 

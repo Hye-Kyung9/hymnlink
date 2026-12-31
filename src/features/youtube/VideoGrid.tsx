@@ -9,6 +9,7 @@ import { formatDate } from '@/utils/date'
 import { toLatestVideoPath } from '@/utils/paths'
 
 const GRID_CLASS = 'grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3'
+const COMPACT_GRID_CLASS = 'grid gap-x-6 gap-y-9 sm:grid-cols-2'
 
 export function VideoGrid({ videos }: { videos: YoutubeVideo[] }) {
   const { data: songs = [] } = useSongs()
@@ -28,17 +29,17 @@ export function VideoGrid({ videos }: { videos: YoutubeVideo[] }) {
 interface VideoCardProps {
   video: YoutubeVideo
   /** HymnLink 찬양의 공식 영상으로 등록되어 있는지 */
-  isLinked: boolean
+  isLinked?: boolean
 }
 
-function VideoCard({ video, isLinked }: VideoCardProps) {
-  const { search } = useLocation()
+export function VideoCard({ video, isLinked = false }: VideoCardProps) {
+  const { pathname, search } = useLocation()
 
   return (
     <Link
       to={toLatestVideoPath(video.id)}
       // 상세 화면의 돌아가기 링크가 보던 목록을 그대로 열도록 주소를 넘긴다.
-      state={{ listSearch: search }}
+      state={{ from: `${pathname}${search}` }}
       className="group block rounded-lg"
     >
       <VideoThumbnail video={video} className="transition-opacity group-hover:opacity-90" />
@@ -58,9 +59,15 @@ function VideoCard({ video, isLinked }: VideoCardProps) {
   )
 }
 
-export function VideoGridSkeleton({ count }: { count: number }) {
+interface VideoGridSkeletonProps {
+  count: number
+  /** 좁은 칸에 넣을 때 두 줄까지만 나눈다. */
+  isCompact?: boolean
+}
+
+export function VideoGridSkeleton({ count, isCompact = false }: VideoGridSkeletonProps) {
   return (
-    <ul aria-busy="true" className={GRID_CLASS}>
+    <ul aria-busy="true" className={isCompact ? COMPACT_GRID_CLASS : GRID_CLASS}>
       {Array.from({ length: count }, (_, index) => (
         <li key={index}>
           <Skeleton className="aspect-video rounded-lg" />

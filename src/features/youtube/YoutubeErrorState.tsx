@@ -2,14 +2,14 @@ import { useQueryClient } from '@tanstack/react-query'
 
 import { ErrorState } from '@/components/common/ErrorState'
 import { YoutubeError, type YoutubeErrorKind } from '@/utils/youtubeError'
-import { YOUTUBE_QUERY_KEY } from '@/features/latest/useYoutubeVideos'
+import { YOUTUBE_QUERY_KEY } from '@/features/youtube/useYoutubeVideos'
 
 const MESSAGES: Record<
   YoutubeErrorKind,
   { title: string; description: string; canRetry: boolean }
 > = {
   missing_key: {
-    title: '최신 찬양을 준비하고 있습니다',
+    title: 'YouTube 영상을 준비하고 있습니다',
     description: 'YouTube 연결을 마치면 워십팀의 새 영상을 볼 수 있습니다.',
     canRetry: false,
   },

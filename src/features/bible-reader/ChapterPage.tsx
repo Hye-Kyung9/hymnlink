@@ -18,7 +18,13 @@ import {
   type ChapterLocation,
 } from '@/services/bible/bibleReaderService'
 import { formatChapter, formatReference } from '@/utils/formatReference'
-import { toBookPath, toChapterPath, toSearchPath, toVerseAnchor } from '@/utils/paths'
+import {
+  parseVerseHash,
+  toBookPath,
+  toChapterPath,
+  toSearchPath,
+  toVerseAnchor,
+} from '@/utils/paths'
 
 const SKELETON_COUNT = 8
 
@@ -70,6 +76,7 @@ function scrollToElement(element: HTMLElement | null) {
 
 function ChapterVerses({ location: { book, chapter } }: { location: ChapterLocation }) {
   const { hash } = useLocation()
+  const target = parseVerseHash(hash)
   const { data: verses, isPending, isError, refetch } = useChapterVerses(book.id, chapter)
 
   if (isError) {
@@ -93,7 +100,7 @@ function ChapterVerses({ location: { book, chapter } }: { location: ChapterLocat
     <ol className="mt-6">
       {verses.map((verse) => {
         const anchor = toVerseAnchor(verse.verse)
-        const isTarget = hash === `#${anchor}`
+        const isTarget = target !== null && verse.verse >= target.start && verse.verse <= target.end
         const label = formatReference({
           bookName: book.name,
           chapter,
@@ -105,7 +112,7 @@ function ChapterVerses({ location: { book, chapter } }: { location: ChapterLocat
             key={verse.verse}
             id={anchor}
             // 본문을 받은 뒤에야 절이 생기므로, 주소가 가리키는 절이 그려질 때 그 자리로 옮긴다.
-            ref={isTarget ? scrollToElement : undefined}
+            ref={verse.verse === target?.start ? scrollToElement : undefined}
             className={cn(
               '-mx-3 flex scroll-mt-24 gap-3 rounded-lg px-3 py-2 sm:gap-4',
               isTarget && 'bg-gold-soft',

@@ -64,8 +64,22 @@ describe('createYoutubeApi', () => {
     expect(nextPageToken).toBeNull()
   })
 
-  it('없는 영상은 null을 반환한다', async () => {
-    expect(await setup({ items: [] }).api.fetchVideo('none')).toBeNull()
+  it('영상 길이를 초로 바꾼다', async () => {
+    const { api } = setup({
+      items: [
+        {
+          id: 'v1',
+          snippet,
+          status: { embeddable: true },
+          contentDetails: { duration: 'PT1H4M10S' },
+        },
+      ],
+    })
+    expect(await api.fetchVideos(['v1'])).toMatchObject([{ id: 'v1', durationSeconds: 3850 }])
+  })
+
+  it('없는 영상은 결과에서 빠진다', async () => {
+    expect(await setup({ items: [] }).api.fetchVideos(['none'])).toEqual([])
   })
 
   it.each([
@@ -76,15 +90,15 @@ describe('createYoutubeApi', () => {
     ['invalid_key', 403, { errors: [{ reason: 'accessNotConfigured' }] }],
     ['unavailable', 500, { message: 'Backend Error' }],
   ])('오류를 %s로 구분한다 (%i)', async (kind, status, error) => {
-    await expect(setup({ error }, status).api.fetchVideo('v1')).rejects.toMatchObject({ kind })
+    await expect(setup({ error }, status).api.fetchVideos(['v1'])).rejects.toMatchObject({ kind })
   })
 
   it('연결 실패와 알 수 없는 응답을 구분한다', async () => {
     const offline = createYoutubeApi('test-key', async () => {
       throw new TypeError('Failed to fetch')
     })
-    await expect(offline.fetchVideo('v1')).rejects.toMatchObject({ kind: 'network' })
-    await expect(setup({ items: 'x' }).api.fetchVideo('v1')).rejects.toMatchObject({
+    await expect(offline.fetchVideos(['v1'])).rejects.toMatchObject({ kind: 'network' })
+    await expect(setup({ items: 'x' }).api.fetchVideos(['v1'])).rejects.toMatchObject({
       kind: 'unavailable',
     })
   })

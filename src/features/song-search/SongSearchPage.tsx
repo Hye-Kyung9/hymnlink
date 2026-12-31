@@ -1,4 +1,5 @@
-import { useNavigate, useSearchParams } from 'react-router'
+import { Video } from 'lucide-react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import { PageHeader } from '@/components/common/PageHeader'
 import { SearchExamples } from '@/components/common/SearchExamples'
@@ -6,6 +7,7 @@ import { SearchForm } from '@/components/common/SearchForm'
 import { ROUTES } from '@/constants/routes'
 import { FavoriteSongsSection } from '@/features/favorites/FavoriteSongsSection'
 import { SongSearchResults } from '@/features/song-search/SongSearchResults'
+import { MatchedVideos } from '@/features/youtube/MatchedVideos'
 import { SEARCH_PARAMS, toSearchPath } from '@/utils/paths'
 
 const EXAMPLE_GROUPS = [
@@ -46,10 +48,26 @@ export function SongSearchPage() {
             query={query}
             onSearch={(value) => void navigate(toSearchPath(ROUTES.SONG_SEARCH, value))}
           />
+          <Link
+            to={ROUTES.LATEST}
+            className="mt-2 flex w-fit items-center gap-1.5 rounded-sm py-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            <Video className="size-4" aria-hidden="true" />
+            워십팀 최신 영상 보기
+          </Link>
         </div>
         <div className="mt-8">
           {query ? (
-            <SongSearchResults query={query} />
+            <div className="space-y-12">
+              <SongSearchResults query={query} />
+              <MatchedVideos
+                title="YouTube에서 찾은 찬양"
+                description="등록되지 않은 찬양도 YouTube에서 찾아, 영상의 제목과 설명에 담긴 말씀을 함께 보여 줍니다. HymnLink가 자동으로 비교한 결과이며, 공식 채널이 아닌 영상도 있습니다."
+                buttonLabel={`YouTube에서 ‘${query}’ 찾기`}
+                emptyMessage={`YouTube에서 ‘${query}’에 맞는 찬양 영상을 찾지 못했습니다.`}
+                target={{ songQuery: query }}
+              />
+            </div>
           ) : (
             <div className="space-y-14">
               <SearchExamples route={ROUTES.SONG_SEARCH} groups={EXAMPLE_GROUPS} />

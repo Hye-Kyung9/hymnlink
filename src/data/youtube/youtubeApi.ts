@@ -5,6 +5,7 @@ import type {
   YoutubeChannel,
   YoutubeSearchRequest,
   YoutubeVideo,
+  YoutubeVideoDetail,
   YoutubeVideoPage,
 } from '@/types/youtube.types'
 
@@ -20,7 +21,8 @@ export interface YoutubeSource {
   fetchChannels: (channelIds: string[]) => Promise<YoutubeChannel[]>
   fetchUploads: (playlistId: string, pageToken: string | null) => Promise<YoutubeVideoPage>
   searchVideos: (request: YoutubeSearchRequest) => Promise<YoutubeVideoPage>
-  fetchVideo: (videoId: string) => Promise<YoutubeVideo | null>
+  /** 한 번에 50개까지. 삭제되거나 비공개인 영상은 빠진다. */
+  fetchVideos: (videoIds: string[]) => Promise<YoutubeVideoDetail[]>
 }
 
 const thumbnailsSchema = z
@@ -81,6 +83,7 @@ const videosSchema = z.object({
         id: z.string(),
         snippet: snippetSchema,
         status: z.object({ embeddable: z.boolean() }),
+        contentDetails: z.object({ duration: z.string().default('') }),
       }),
     )
     .default([]),
@@ -97,6 +100,16 @@ const HTML_ENTITIES: Record<string, string> = {
 /** search.list만 제목의 특수문자를 HTML 형태로 보낸다. */
 function decodeEntities(text: string) {
   return text.replace(/&(?:amp|lt|gt|quot|#39);/g, (entity) => HTML_ENTITIES[entity] ?? entity)
+}
+
+/** PT1H4M10S 형태의 길이를 초로 바꾼다. */
+function toSeconds(duration: string) {
+  const match = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(duration)
+  if (!match) return 0
+  const [days = 0, hours = 0, minutes = 0, seconds = 0] = match
+    .slice(1)
+    .map((value) => Number(value ?? 0))
+  return ((days * 24 + hours) * 60 + minutes) * 60 + seconds
 }
 
 function toVideo(
@@ -205,14 +218,17 @@ export function createYoutubeApi(apiKey: string, fetchFn: typeof fetch = fetch):
       }
     },
 
-    async fetchVideo(videoId) {
+    async fetchVideos(videoIds) {
+      if (videoIds.length === 0) return []
       const { items } = await request(
         'videos',
-        { part: 'snippet,status', id: videoId },
+        { part: 'snippet,status,contentDetails', id: videoIds.join(',') },
         videosSchema,
       )
-      const [video] = items
-      return video ? toVideo(video.id, video.snippet, video.status.embeddable) : null
+      return items.map(({ id, snippet, status, contentDetails }) => ({
+        ...toVideo(id, snippet, status.embeddable),
+        durationSeconds: toSeconds(contentDetails.duration),
+      }))
     },
   }
 }

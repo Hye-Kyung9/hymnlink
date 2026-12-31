@@ -6,8 +6,8 @@ import {
   useChannelVideos,
   useLatestVideos,
   useYoutubeSearch,
-} from '@/features/latest/useYoutubeVideos'
-import { VideoSection } from '@/features/latest/VideoSection'
+} from '@/features/youtube/useYoutubeVideos'
+import { VideoSection } from '@/features/youtube/VideoSection'
 import { filterVideos } from '@/services/youtube/videoMatcher'
 import { getParticle } from '@/utils/particle'
 

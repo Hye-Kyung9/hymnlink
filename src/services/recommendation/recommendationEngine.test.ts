@@ -12,7 +12,7 @@ function toRequest(referenceId: string): RecommendationRequest {
   const reference = references.find(({ id }) => id === referenceId)
   if (!reference) throw new Error(`없는 구절: ${referenceId}`)
   const { themes, keywords } = reference
-  return { referenceId, label: formatReference(reference), themes, keywords }
+  return { referenceIds: [referenceId], label: formatReference(reference), themes, keywords }
 }
 
 const songs = await songRepository.findAll()
@@ -45,7 +45,7 @@ describe('rankSongs', () => {
   })
 
   it('주제 이름만 같은 찬양은 추천하지 않는다', () => {
-    const request = { referenceId: null, label: '입력한 본문', keywords: [] }
+    const request = { referenceIds: [], label: '입력한 본문', keywords: [] }
     expect(rankSongs(songs, { ...request, themes: ['faith', 'peace'] })).toEqual([])
   })
 

@@ -2,8 +2,10 @@ import { BIBLE_BOOKS } from '@/constants/bibleBooks'
 import { fetchBook } from '@/data/bible/bibleTextSource'
 import {
   createVerseIndex,
+  findQuotedVerses as findQuotedInIndexes,
   findSimilarVerses as findSimilarInIndexes,
   searchVerseIndexes,
+  type QuotedVerse,
   type VerseIndex,
 } from '@/data/bible/verseIndex'
 import type { BibleVerse } from '@/types/bible.types'
@@ -56,4 +58,14 @@ async function findSimilarVerses(text: string): Promise<BibleVerse[]> {
   return findSimilarInIndexes(await loadAllIndexes(), text)
 }
 
-export const bibleTextRepository = { findChapter, searchVerses, findSimilarVerses }
+/** 글에 표현이 그대로 나온 절을 성경 전체에서 찾는다. */
+async function findQuotedVerses(text: string): Promise<QuotedVerse[]> {
+  return findQuotedInIndexes(await loadAllIndexes(), text)
+}
+
+export const bibleTextRepository = {
+  findChapter,
+  searchVerses,
+  findSimilarVerses,
+  findQuotedVerses,
+}

@@ -8,8 +8,8 @@ async function findPassageIds(query: string) {
 }
 
 describe('searchBible', () => {
-  it('추천 정보가 있는 구절 안의 절을 찾으면 그 구절을 보여 준다', async () => {
-    expect(await findPassageIds('시편 23편 1절')).toEqual(['psalm-23-1-3'])
+  it('추천 정보가 있는 구절과 범위가 같거나 장만 적으면 그 구절을 보여 준다', async () => {
+    expect(await findPassageIds('시편 23편 1-3절')).toEqual(['psalm-23-1-3'])
     expect(await findPassageIds('시편 46:10')).toEqual(['psalm-46-10'])
     expect(await findPassageIds('시편 23편')).toEqual(['psalm-23-1-3'])
   })
@@ -20,7 +20,7 @@ describe('searchBible', () => {
     ['계 22:21', '요한계시록 22:21', '주 예수의 은혜가 모든 자들에게 있을찌어다 아멘'],
   ])('추천 정보가 없는 절도 본문을 찾는다: %s', async (query, label, text) => {
     const result = await searchBible(query)
-    expect(result).toMatchObject({ status: 'verses', label, basis: null, verses: [{ text }] })
+    expect(result).toMatchObject({ status: 'verses', label, bases: [], verses: [{ text }] })
   })
 
   it('추천 정보가 없는 절은 본문의 단어로 주제를 추정한다', async () => {
@@ -31,9 +31,29 @@ describe('searchBible', () => {
     })
   })
 
+  it('추천 구절의 일부만 찾으면 요청한 절만 보여 주고 추천은 그 구절을 기준으로 한다', async () => {
+    const result = await searchBible('시편 23편 1절')
+    expect(result).toMatchObject({ label: '시편 23:1', bases: [{ id: 'psalm-23-1-3' }] })
+    expect(result.status === 'verses' && result.verses).toHaveLength(1)
+  })
+
+  it('장의 끝을 넘는 범위는 있는 절까지 보여 주고 알려 준다', async () => {
+    expect(await searchBible('마 6:31-35')).toMatchObject({
+      label: '마태복음 6:31-34',
+      bases: [{ id: 'matthew-6-33' }],
+      notice: '마태복음 6장은 34절까지 있습니다.',
+    })
+  })
+
+  it('범위에 든 추천 구절을 모두 반영하고, 나머지 절의 주제도 더한다', async () => {
+    const result = await searchBible('시 46:1-11')
+    expect(result).toMatchObject({ bases: [{ id: 'psalm-46-1-3' }, { id: 'psalm-46-10' }] })
+    expect(result.status === 'verses' && result.verses).toHaveLength(11)
+  })
+
   it('추천 구절보다 넓은 범위는 요청한 절을 모두 보여 주고 기준 구절을 밝힌다', async () => {
     const result = await searchBible('시 23:1-6')
-    expect(result).toMatchObject({ label: '시편 23:1-6', basis: { id: 'psalm-23-1-3' } })
+    expect(result).toMatchObject({ label: '시편 23:1-6', bases: [{ id: 'psalm-23-1-3' }] })
     expect(result.status === 'verses' && result.verses).toHaveLength(6)
   })
 

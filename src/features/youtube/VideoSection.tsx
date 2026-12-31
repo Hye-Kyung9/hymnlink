@@ -2,8 +2,8 @@ import type { ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { YoutubeAttribution } from '@/components/youtube/YoutubeAttribution'
-import { VideoGrid, VideoGridSkeleton } from '@/features/latest/VideoGrid'
-import { YoutubeErrorState } from '@/features/latest/YoutubeErrorState'
+import { VideoGrid, VideoGridSkeleton } from '@/features/youtube/VideoGrid'
+import { YoutubeErrorState } from '@/features/youtube/YoutubeErrorState'
 import type { YoutubeVideo } from '@/types/youtube.types'
 
 const SKELETON_COUNT = 6

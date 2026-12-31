@@ -7,6 +7,8 @@ import {
   getVideoDetail,
   searchYoutube,
 } from '@/services/youtube/latestVideoService'
+import { findVideosForSong, findVideosForVerses } from '@/services/youtube/videoMatchService'
+import type { VerseRange } from '@/services/youtube/videoVerseMatcher'
 import { getWorshipTeams } from '@/services/youtube/worshipTeamService'
 
 /** YouTube 조회의 공통 앞부분. 다시 시도할 때 한꺼번에 새로 받는다. */
@@ -63,5 +65,21 @@ export function useVideoDetail(videoId: string) {
     ...YOUTUBE_QUERY_OPTIONS,
     queryKey: [...YOUTUBE_QUERY_KEY, 'video', videoId],
     queryFn: () => getVideoDetail(videoId),
+  })
+}
+
+/** 말씀이나 찬양 제목 중 하나로 찾는다. */
+export type VideoMatchTarget = { range: VerseRange } | { songQuery: string }
+
+export function useMatchedVideos(target: VideoMatchTarget) {
+  return useInfiniteQuery({
+    ...YOUTUBE_QUERY_OPTIONS,
+    queryKey: [...YOUTUBE_QUERY_KEY, 'matched', target],
+    queryFn: ({ pageParam }) =>
+      'range' in target
+        ? findVideosForVerses(target.range, pageParam)
+        : findVideosForSong(target.songQuery, pageParam),
+    initialPageParam: null as string | null,
+    getNextPageParam: ({ nextPageToken }) => nextPageToken,
   })
 }

@@ -54,7 +54,13 @@ export interface QuickLinks {
   /** 이름에 검색어가 들어 있는 책 */
   books: BibleBook[]
   /** 구절 표기면 바로 열 수 있는 위치 */
-  location: { bookId: string; chapter: number; verse: number | undefined; label: string } | null
+  location: {
+    bookId: string
+    chapter: number
+    verse: number | undefined
+    verseEnd: number | undefined
+    label: string
+  } | null
   /** 장까지 적은 구절 표기. 본문에서 단어로 찾지 않는다. */
   isReference: boolean
 }
@@ -68,7 +74,13 @@ export function findQuickLinks(query: string): QuickLinks {
     return {
       books: [],
       location: isValid
-        ? { bookId: book.id, chapter, verse: verses?.start, label: formatParsedReference(parsed) }
+        ? {
+            bookId: book.id,
+            chapter,
+            verse: verses?.start,
+            verseEnd: verses?.end,
+            label: formatParsedReference(parsed),
+          }
         : null,
       isReference: true,
     }

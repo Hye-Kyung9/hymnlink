@@ -19,9 +19,24 @@ export function toVerseAnchor(verse: number) {
   return `v${verse}`
 }
 
-export function toChapterPath(bookId: string, chapter: number, verse?: number) {
+/** #v31-34처럼 범위를 적으면 그 절들을 함께 강조한다. */
+export function parseVerseHash(hash: string): { start: number; end: number } | null {
+  const match = /^#v(\d+)(?:-(\d+))?$/.exec(hash)
+  if (!match) return null
+  const start = Number(match[1])
+  return { start, end: Number(match[2] ?? start) }
+}
+
+export function toChapterPath(
+  bookId: string,
+  chapter: number,
+  verse?: number,
+  verseEnd: number | undefined = verse,
+) {
   const path = generatePath(ROUTES.BIBLE_CHAPTER, { bookId, chapter: String(chapter) })
-  return verse === undefined ? path : `${path}#${toVerseAnchor(verse)}`
+  if (verse === undefined) return path
+  const end = verseEnd !== undefined && verseEnd > verse ? `-${verseEnd}` : ''
+  return `${path}#${toVerseAnchor(verse)}${end}`
 }
 
 /** 콘티 id 자리에 쓰면 새 콘티 화면이 열린다. */
